@@ -5,6 +5,8 @@ import "time"
 
 // Programme occupies the half-open interval [Start, Stop).
 type Programme struct {
-	Start, Stop        time.Time
-	Title, Description string
+	Start       time.Time `json:"start"`
+	Stop        time.Time `json:"stop"`
+	Title       string    `json:"title"`
+	Description string    `json:"description,omitempty"`
 }
