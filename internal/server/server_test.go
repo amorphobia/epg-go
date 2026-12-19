@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"compress/gzip"
 	"encoding/json"
 	"encoding/xml"
@@ -110,6 +111,124 @@ func TestDateRangeAndErrors(t *testing.T) {
 		"/unknown": 404, "/epg.xml?channel=unknown": 404, "/epg.json?date=bad": 400,
 		"/epg.json?date=2026-12-01": 400, "/epg.json?date=2026-12-02": 200,
 		"/epg.xml?date=2027-01-08": 200, "/epg.xml?date=2027-01-09": 400,
+	} {
+		if w := request(h, path); w.Code != status {
+			t.Errorf("%s: got %d want %d", path, w.Code, status)
+		}
+	}
+}
+
+func TestDashboardAssets(t *testing.T) {
+	h := fixture(t)
+	for _, name := range []string{"dashboard.css", "timeline.css", "dashboard.mjs", "timeline.mjs", "schedule.mjs"} {
+		w := request(h, "/assets/"+name)
+		mime := "text/javascript"
+		if strings.HasSuffix(name, ".css") {
+			mime = "text/css"
+		}
+		if w.Code != http.StatusOK || w.Body.Len() == 0 || !strings.HasPrefix(w.Header().Get("Content-Type"), mime) {
+			t.Errorf("asset %s: %d %v", name, w.Code, w.Header())
+		}
+	}
+	for _, name := range []string{"missing.css", "timeline.html", "schedule.test.mjs", "epg.db"} {
+		if w := request(h, "/assets/"+name); w.Code != http.StatusNotFound {
+			t.Errorf("unexpected asset %s: %d", name, w.Code)
+		}
+	}
+}
+
+func TestCompressedXMLTVMatchesPlainExport(t *testing.T) {
+	h := fixture(t)
+	w := request(h, "/epg.xml.gz")
+	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "application/gzip" || w.Header().Get("Content-Encoding") != "" {
+		t.Fatalf("expected gzip file, got %d %v", w.Code, w.Header())
+	}
+	z, err := gzip.NewReader(w.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer z.Close()
+	plain, err := io.ReadAll(z)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(plain, request(h, "/epg.xml").Body.Bytes()) {
+		t.Fatal("gzip does not contain the complete eight-day XMLTV")
+	}
+}
+
+func TestSingleDayXMLTV(t *testing.T) {
+	h := fixture(t)
+	w := request(h, "/epg/20270101.xml")
+	if w.Code != http.StatusOK || !strings.HasPrefix(w.Header().Get("Content-Type"), "application/xml") {
+		t.Fatalf("got %d %v", w.Code, w.Header())
+	}
+	if !bytes.Equal(w.Body.Bytes(), request(h, "/epg.xml?date=2027-01-01").Body.Bytes()) {
+		t.Fatal("daily path and date query disagree")
+	}
+	var tv struct {
+		Channels   []channel      `xml:"channel"`
+		Programmes []xmlProgramme `xml:"programme"`
+	}
+	if err := xml.Unmarshal(w.Body.Bytes(), &tv); err != nil {
+		t.Fatal(err)
+	}
+	if len(tv.Channels) != 2 || len(tv.Programmes) != 25 ||
+		tv.Programmes[0].Title != "节目 <&>" || tv.Programmes[24].Stop != "20270102000000 +0800" {
+		t.Fatal("expected the real programme and 24 hourly placeholders up to Beijing midnight")
+	}
+}
+
+func TestChannelDateAPI(t *testing.T) {
+	h := fixture(t)
+	for _, tc := range []struct {
+		parameter, id string
+		count         int
+		placeholder   bool
+	}{
+		{"tv%2B", "tv+", 1, false},
+		{"none", "none", 24, true},
+	} {
+		w := request(h, "/api/epg?ch="+tc.parameter+"&date=20270101")
+		if w.Code != http.StatusOK || !strings.HasPrefix(w.Header().Get("Content-Type"), "application/json") {
+			t.Fatalf("got %d %v", w.Code, w.Header())
+		}
+		legacy := request(h, "/epg.json?channel="+tc.parameter+"&date=2027-01-01")
+		if !bytes.Equal(w.Body.Bytes(), legacy.Body.Bytes()) {
+			t.Fatal("channel API and filtered JSON export disagree")
+		}
+		var doc guide
+		if err := json.Unmarshal(w.Body.Bytes(), &doc); err != nil {
+			t.Fatal(err)
+		}
+		if len(doc.Channels) != 1 || doc.Channels[0].ID != tc.id || len(doc.Channels[0].Days) != 1 {
+			t.Fatalf("expected just %s for one day", tc.id)
+		}
+		d := doc.Channels[0].Days[0]
+		if d.Date != "2027-01-01" || d.Placeholder != tc.placeholder || len(d.Programmes) != tc.count {
+			t.Fatalf("unexpected day for %s: %+v", tc.id, d)
+		}
+	}
+}
+
+func TestDailyExportValidation(t *testing.T) {
+	h := fixture(t)
+	// The fixture clock is still December 31 in UTC but already January 1 in Beijing.
+	for date, status := range map[string]int{
+		"20261202": 200, "20270108": 200, "20261201": 400, "20270109": 400,
+		"": 400, "2027011": 400, "2027-01-01": 400, "20261232": 400, "20270101x": 400,
+	} {
+		for _, path := range []string{"/epg/" + date + ".xml", "/api/epg?ch=none&date=" + date} {
+			if w := request(h, path); w.Code != status {
+				t.Errorf("%s: got %d want %d", path, w.Code, status)
+			}
+		}
+	}
+	for path, status := range map[string]int{
+		"/epg/20270101": 404, "/epg/20270101.json": 404, "/epg/20270101.xml.gz": 404,
+		"/api/epg": 400, "/api/epg?ch=none": 400, "/api/epg?date=20270101": 400,
+		"/api/epg?ch=&date=20270101": 400, "/api/epg?ch=unknown&date=20270101": 404,
+		"/api/epg?ch=none&ch=tv%2B&date=20270101": 400, "/api/epg?ch=none&date=20270101&date=20270102": 400,
 	} {
 		if w := request(h, path); w.Code != status {
 			t.Errorf("%s: got %d want %d", path, w.Code, status)

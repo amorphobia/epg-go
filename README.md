@@ -1,6 +1,6 @@
 # EPG Go
 
-面向 IPTV 的单进程节目单服务。一个原生可执行文件内含默认频道配置、覆盖率页面和 SQLite 驱动。运行时只需可写的数据库目录，采集公开节目单需要联网。
+面向 IPTV 的单进程节目单服务。一个原生可执行文件内含默认频道配置、覆盖率页面、节目时间轴和 SQLite 驱动。运行时只需可写的数据库目录，采集公开节目单需要联网。
 
 ## 快速启动
 
@@ -32,20 +32,29 @@ chmod +x ./epg-go-linux-amd64-v2
 
 相对路径都从进程的**工作目录**解析。在 Windows 任务计划或其他进程管理器中，固定工作目录或传入绝对路径。建议只让一个进程负责同一数据库的采集。SQLite 使用 WAL，复制数据库前先停止服务，或用 SQLite 备份接口。
 
-## 查询
+## 从覆盖率查看节目
+
+打开[八天覆盖率](http://127.0.0.1:8899/)，搜索频道或筛选有缺失的日期。点击百分比即可查看该频道当天的节目。部分覆盖日会定位到当天第一处缺口。切回覆盖率时会标出刚查看的频道和日期。若原筛选条件会隐藏该频道，页面会清除筛选。
+
+也可以直接打开[节目时间轴](http://127.0.0.1:8899/#timeline)。桌面按频道分行，节目块宽度对应播出时长。手机按单频道纵向排列。选择日期、频道及 1、3 或 6 小时窗口，点“现在”回到北京时间当前时段。点击节目可查完整名称、起止时间、时长、数据来源和上游提供的简介。用上一档、下一档查看很短的节目。
+
+红线标记当前时间，正在播出的节目以浅绿色标出。黄色斜纹表示未收录的时段，灰色斜纹表示整日无数据时生成的整点占位。两者都不计入真实覆盖率。时间轴按需从本机加载单日数据，页面资源随程序打包，无需外部 CDN。
+
+## 查询接口
 
 | 路径 | 返回内容 |
 | --- | --- |
-| [/](http://127.0.0.1:8899/) | 八天覆盖率。支持搜索、按完整程度筛选、点选格子查看来源、节目数和分钟数 |
 | [/epg.xml](http://127.0.0.1:8899/epg.xml) | UTF-8 XMLTV，时间包含 `+0800` |
-| [/epg.xml.gz](http://127.0.0.1:8899/epg.xml.gz) | 同一份 XMLTV 的 gzip 文件 |
+| [/epg.xml.gz](http://127.0.0.1:8899/epg.xml.gz) | 同一份 XMLTV 的 gzip 文件，类型为 `application/gzip` |
 | [/epg.json](http://127.0.0.1:8899/epg.json) | 按频道、日期分组的 JSON，时间为 RFC 3339 |
+| [/epg/20261219.xml](http://127.0.0.1:8899/epg/20261219.xml) | 路径中的 `YYYYMMDD` 指定单日 XMLTV，默认全部频道，可加 `?channel=CCTV1` |
+| [/api/epg?ch=CCTV1&date=20261219](http://127.0.0.1:8899/api/epg?ch=CCTV1&date=20261219) | 单频道单日 JSON，`ch` 和 `date`（`YYYYMMDD`）各必填一次，返回下方结构中的一个频道和一天 |
 
-三种导出都支持 `channel` 和 `date`，可以单独或同时指定。频道 ID 精确匹配，找不到时返回 404。日期为北京时间的 `YYYY-MM-DD`，超出过去 30 天到未来 7 天或格式错误时返回 400。
+前三个接口默认返回八天，支持可选的 `channel` 和 `date`（`YYYY-MM-DD`），可以单独或同时指定。所有接口按北京时间查询，日期应在过去 30 天至未来 7 天内。示例中的日期需换成该范围内的有效日期。日期无效、超出范围或缺少必填参数返回 400，频道 ID 精确匹配失败返回 404。
 
 - `/epg.json?channel=CCTV1` 返回该频道默认八天。
-- `/epg.xml?date=2026-12-19` 查询一天的全部频道。示例日期请换成当前保留期内的日期。
-- `/epg.json?channel=CCTV5%2B&date=2026-12-19` 查询 CCTV5+ 的一天。URL 里的加号要写作 `%2B`。
+- `/epg.xml?date=2026-12-19` 和 `/epg/20261219.xml` 返回相同的单日 XMLTV。
+- `/epg.json?channel=CCTV5%2B&date=2026-12-19` 和 `/api/epg?ch=CCTV5%2B&date=20261219` 返回相同的单日 JSON。URL 里的加号要写作 `%2B`。
 
 JSON 结构示例，示意只有一段真实节目的日期
 
@@ -128,4 +137,4 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 GOAMD64=v2 go build -trimpath -ldflags="
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v2 go build -trimpath -ldflags="-s -w" -o epg-go .
 ```
 
-单元测试仅使用本地样本、临时 SQLite 和回环 HTTP，不请求真实上游。要检查来源可用性，可对独立库先运行 `-once -db check.db`，再运行 `-offline -db check.db` 检查页面和导出。开发约定见 [AGENTS.md](AGENTS.md)，实施阶段见 [PLAN.md](PLAN.md)。
+单元测试仅使用本地样本、临时 SQLite 和回环 HTTP，不请求真实上游。可额外用 Node.js 运行 `node --test internal/dashboard/schedule.test.mjs` 验证时区、节目缺口和覆盖率，构建与部署不依赖 Node.js。要检查来源可用性，可对独立库先运行 `-once -db check.db`，再运行 `-offline -db check.db` 检查页面和导出。开发约定见 [AGENTS.md](AGENTS.md)，实施阶段见 [PLAN.md](PLAN.md)。

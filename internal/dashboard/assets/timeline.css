@@ -1,0 +1,271 @@
+.ep-timeline {
+  --soft: #f5f8f9;
+  --mint: #d9f2e9;
+  --amber: #8a5010;
+  --sand: #fff2d4;
+  --marker: #cf3e3c;
+  --control: 36px;
+  --inset: 18px;
+  --ruler: 36px;
+}
+:where(.ep-timeline) button {
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+}
+.ep-timeline button:disabled { opacity: .35; cursor: default }
+.ep-timeline button:focus-visible { outline-offset: -2px }
+.ep-timeline svg { display: block; width: 17px; height: 17px; flex: none }
+
+/* 日期、频道、时段和缩放 */
+.ep-actions {
+  display: grid;
+  grid-template-columns: 182px minmax(150px, 230px) auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 15px var(--inset);
+}
+.ep-picker { position: relative; min-width: 0 }
+.ep-picker select {
+  appearance: none;
+  width: 100%;
+  height: var(--control);
+  font-size: 13px;
+  padding: 0 28px 0 11px;
+  text-overflow: ellipsis;
+}
+.ep-picker svg {
+  position: absolute;
+  inset: 50% 9px auto auto;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--muted);
+}
+.ep-date .ep-calendar { left: 10px; right: auto }
+.ep-date select { padding-left: 34px; font-weight: 600 }
+.ep-when, .ep-nav, .ep-nav button, .ep-jump, .ep-zoom, .ep-foot, .ep-key, .ep-key span,
+.ep-info, .ep-facts, .ep-pct { display: flex; align-items: center }
+.ep-when { gap: 8px; white-space: nowrap }
+.ep-nav, .ep-jump {
+  height: var(--control);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: white;
+  overflow: hidden;
+}
+.ep-nav button { width: var(--control); height: 100%; justify-content: center }
+.ep-nav button + button { border-left: 1px solid var(--edge) }
+.ep-range { font-size: 13px; font-weight: 600; min-width: 100px; text-align: center }
+.ep-jump { padding: 0 10px; gap: 4px; font-size: 13px; color: var(--accent); font-weight: 600; flex: none }
+.ep-nav button:hover:not(:disabled), .ep-jump:hover { background: var(--soft) }
+.ep-zoom { justify-self: end; padding: 3px; background: var(--soft); border-radius: 8px }
+.ep-zoom button {
+  height: calc(var(--control) - 6px);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+  white-space: nowrap;
+  padding: 0 10px;
+}
+.ep-zoom button[aria-pressed=true] {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 1px 3px #16343324;
+  font-weight: 600;
+}
+
+/* 刻度与频道共用同一滚动容器和列宽，滚动条不会造成时间偏移。 */
+.ep-stage { border-block: 1px solid var(--edge) }
+.ep-board {
+  max-height: 52vh;
+  overflow: hidden auto;
+  scroll-padding-top: var(--ruler);
+  scrollbar-gutter: stable;
+}
+.ep-row {
+  display: grid;
+  grid-template-columns: clamp(132px, 17%, 176px) minmax(0, 1fr);
+  padding-right: 12px;
+}
+.ep-headerrow {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: var(--ruler);
+  color: var(--muted);
+  font-size: 12px;
+  background: var(--soft);
+}
+.ep-headerrow > span { align-self: center; padding-left: var(--inset) }
+.ep-ruler, .ep-track { position: relative }
+.ep-time { position: absolute; top: 50%; transform: translate(-50%, -50%); white-space: nowrap }
+.ep-time:first-of-type { transform: translateY(-50%) }
+.ep-time.is-end { transform: translate(-100%, -50%) }
+.ep-tick { position: absolute; height: 100%; width: 1px; background: var(--edge) }
+.ep-redline {
+  position: absolute;
+  top: -1px;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--marker);
+  opacity: .84;
+  z-index: 2;
+  pointer-events: none;
+}
+.ep-ruler .ep-redline { top: 28px }
+.ep-balloon {
+  position: absolute;
+  top: 7px;
+  transform: translateX(-50%);
+  border-radius: 6px;
+  min-width: 48px;
+  text-align: center;
+  font-weight: 650;
+  line-height: 21px;
+  background: var(--marker);
+  color: white;
+}
+.ep-channelrow { height: 60px; border-top: 1px solid var(--edge) }
+.ep-ch {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 8px 0 var(--inset);
+  min-width: 0;
+}
+.ep-ch strong, .ep-piece span, .ep-piece small {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.ep-ch strong { font-size: 13px }
+.ep-ch.is-focus { box-shadow: inset 3px 0 var(--accent); color: var(--accent) }
+.ep-pct { gap: 7px; line-height: 1.2; font-size: 11px; color: var(--muted) }
+.ep-pct i { width: 39px; height: 4px; border-radius: 6px; background: var(--edge); overflow: hidden }
+.ep-pct b { display: block; height: 100%; background: var(--accent) }
+.ep-pct .ep-notfull b { background: var(--amber) }
+
+/* 宽度与位置由实际的节目起止时间决定。 */
+.ep-piece {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  min-width: 2px;
+  padding: 0 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 7px;
+  background: #eaf1f6;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 1;
+}
+.ep-piece small { font-size: 11px; font-weight: 400; opacity: .88 }
+.ep-piece.is-past { background: #eef1f2; color: #4a6068 }
+.ep-piece.is-on { background: var(--mint); color: #095f51 }
+.ep-piece.is-gap, .ep-swatch.is-gap {
+  background: repeating-linear-gradient(130deg, var(--sand) 0 5px, #f5dca5 5px 7px);
+  color: var(--amber);
+}
+.ep-piece.is-place, .ep-swatch.is-place {
+  background: repeating-linear-gradient(130deg, #f4f5f5 0 5px, #e3e8ea 5px 6px);
+  color: #4a6068;
+}
+.ep-piece[aria-pressed=true] { background: var(--accent); color: white }
+.ep-piece.is-gap[aria-pressed=true] { background: var(--amber) }
+.ep-piece.is-place[aria-pressed=true] { background: var(--muted) }
+.ep-piece:hover, .ep-piece:focus-visible { box-shadow: inset 0 0 0 2px currentColor }
+.ep-piece.is-short { padding: 0 6px }
+.ep-piece.is-narrow { padding: 0 4px; text-align: center; font-size: 12px }
+.ep-piece.is-tiny { padding: 0; text-align: center }
+.ep-piece.is-narrow small, .ep-piece.is-tiny small { display: none }
+
+/* 图例和选中节目 */
+.ep-foot, .ep-key { flex-wrap: wrap; gap: 8px 15px }
+.ep-foot { justify-content: space-between; margin: 11px var(--inset); color: var(--muted); font-size: 12px }
+.ep-key span { gap: 6px }
+.ep-swatch { height: 12px; width: 16px; border-radius: 3px }
+.ep-swatch.is-on { background: var(--accent) }
+.ep-info {
+  background: var(--soft);
+  border-top: 1px solid var(--edge);
+  border-radius: 0 0 12px 12px;
+  padding: 14px var(--inset);
+  gap: 13px;
+  min-height: 79px;
+}
+.ep-info .ep-nav { flex: none; margin-left: auto }
+.ep-symbol {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  flex: none;
+}
+.ep-symbol svg { width: 21px; height: 21px }
+.ep-selection { min-width: 0; overflow-wrap: anywhere }
+.ep-selection h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 16px; margin: 0 0 4px }
+.ep-tag { font-size: 11px; font-weight: 600; border-radius: 5px; padding: 2px 7px }
+.ep-symbol, .ep-tag { background: var(--mint); color: #095f51 }
+.ep-symbol.is-gap, .ep-tag.is-gap { background: var(--sand); color: var(--amber) }
+.ep-symbol.is-place, .ep-tag.is-place { background: var(--edge); color: var(--muted) }
+.ep-facts { font-size: 12px; color: var(--muted); gap: 3px 0; flex-wrap: wrap }
+.ep-facts span + span::before { content: "·"; margin: 0 8px }
+.ep-desc { font-size: 13px; margin: 6px 0 0; white-space: pre-line }
+
+/* 手机按单频道纵向排列，保留时段、缩放和详情切换。 */
+.ep-mob { display: none }
+@media (max-width: 920px) {
+  .ep-timeline { --inset: 12px }
+  .ep-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; gap: 8px }
+  .ep-zoom button { padding: 0 8px }
+}
+@media (max-width: 680px) {
+  .ep-timeline { --control: 44px }
+  .ep-board, .ep-symbol, .ep-date .ep-calendar { display: none }
+  .ep-mob { display: block; max-height: 52vh; overflow-y: auto }
+  .ep-picker select { padding-left: 8px; padding-right: 22px }
+  .ep-picker svg { right: 5px }
+  .ep-info { gap: 8px }
+  .ep-selection h3 { font-size: 14px }
+  .ep-facts span + span::before { margin: 0 4px }
+  .ep-mobile-item {
+    display: grid;
+    grid-template-columns: 56px 16px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 56px;
+    padding: 7px var(--inset);
+    overflow-wrap: anywhere;
+  }
+  .ep-mobile-item + .ep-mobile-item { border-top: 1px solid var(--edge) }
+  .ep-mobile-item > span:first-child { font-size: 12px; white-space: nowrap }
+  .ep-mobile-item strong { display: block; font-size: 14px }
+  .ep-mobile-item small { font-size: 12px }
+  .ep-dot { align-self: stretch; position: relative; display: grid; place-items: center }
+  .ep-dot::before { content: ""; position: absolute; top: -7px; bottom: -7px; width: 1px; background: var(--edge) }
+  .ep-dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; position: relative }
+  .ep-mobile-item.is-on { color: var(--accent) }
+  .ep-mobile-item.is-on .ep-dot::after { box-shadow: 0 0 0 4px var(--mint) }
+  .ep-mobile-item.is-gap { color: var(--amber) }
+  .ep-mobile-item.is-place { color: var(--muted) }
+  .ep-mobile-item[aria-pressed=true] { background: var(--mint) }
+  .ep-mobile-item.is-gap[aria-pressed=true] { background: var(--sand) }
+  .ep-mobile-item.is-place[aria-pressed=true] { background: var(--soft) }
+}
+@media (max-width: 610px) {
+  .ep-actions { padding: 10px }
+  .ep-when, .ep-zoom { grid-column: 1 / -1; justify-self: stretch }
+  .ep-when .ep-nav { flex: 1; justify-content: space-between }
+  .ep-zoom button { flex: 1 }
+}

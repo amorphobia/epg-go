@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"strings"
 	"time"
 
 	"epg-go/internal/config"
@@ -27,9 +28,12 @@ func New(cfg *config.Config, db *store.Store) http.Handler {
 func (h *handler) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", h.coverage)
+	mux.HandleFunc("GET /assets/{file}", dashboard.ServeAsset)
 	mux.HandleFunc("GET /epg.json", h.export)
 	mux.HandleFunc("GET /epg.xml", h.export)
 	mux.HandleFunc("GET /epg.xml.gz", h.export)
+	mux.HandleFunc("GET /epg/{file}", h.export)
+	mux.HandleFunc("GET /api/epg", h.export)
 	return mux
 }
 
@@ -68,18 +72,39 @@ func readError(w http.ResponseWriter, err error) {
 }
 
 func (h *handler) export(w http.ResponseWriter, r *http.Request) {
+	query := r.URL.Query()
+	id, date := query.Get("channel"), query.Get("date")
+	layout := time.DateOnly
+	switch {
+	case r.URL.Path == "/api/epg":
+		id = query.Get("ch")
+		if len(query["ch"]) != 1 || strings.TrimSpace(id) == "" || len(query["date"]) != 1 {
+			http.Error(w, "请指定一个频道 ch 和一个日期 date（YYYYMMDD）", http.StatusBadRequest)
+			return
+		}
+		layout = "20060102"
+	case r.PathValue("file") != "":
+		var ok bool
+		date, ok = strings.CutSuffix(r.PathValue("file"), ".xml")
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		layout = "20060102"
+	}
+
 	today := model.Midnight(h.now())
 	from, n := today.AddDate(0, 0, -model.PastShown), model.DaysShown
-	if date := r.URL.Query().Get("date"); date != "" {
-		d, err := time.ParseInLocation(time.DateOnly, date, model.Zone)
+	if date != "" || layout != time.DateOnly {
+		d, err := time.ParseInLocation(layout, date, model.Zone)
 		if err != nil || d.Before(today.AddDate(0, 0, -model.History)) || d.After(today.AddDate(0, 0, model.Future)) {
-			http.Error(w, "日期应为 YYYY-MM-DD，范围为过去 30 天到未来 7 天", http.StatusBadRequest)
+			http.Error(w, "日期无效，范围为过去 30 天到未来 7 天", http.StatusBadRequest)
 			return
 		}
 		from, n = d, 1
 	}
 	channels := h.channels
-	if id := r.URL.Query().Get("channel"); id != "" {
+	if id != "" {
 		channels = nil
 		for _, ch := range h.channels {
 			if ch.ID == id {
@@ -92,7 +117,7 @@ func (h *handler) export(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	g, _, err := h.db.Read(r.Context(), from, from.AddDate(0, 0, n))
+	g, _, err := h.db.ReadChannel(r.Context(), from, from.AddDate(0, 0, n), id)
 	if err != nil {
 		readError(w, err)
 		return
@@ -100,7 +125,7 @@ func (h *handler) export(w http.ResponseWriter, r *http.Request) {
 	doc := makeGuide(g, channels, from, n)
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	switch r.URL.Path {
-	case "/epg.json":
+	case "/epg.json", "/api/epg":
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		err = json.NewEncoder(w).Encode(doc)
 	case "/epg.xml.gz":

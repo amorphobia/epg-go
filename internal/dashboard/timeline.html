@@ -1,0 +1,70 @@
+{{define "timeline"}}
+<section id="timeline" class="ep-timeline" aria-label="节目时间轴" hidden>
+  <div class="ep-actions">
+    <label class="ep-picker ep-date">
+      <svg class="ep-calendar" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>
+      <select aria-label="节目日期" id="day">
+        {{range $i, $day := .Days}}{{$d := date $day}}
+        <option value="{{$day}}" {{if eq $i 6}}selected{{end}}>{{$d.Format "01月02日"}} · {{if eq $i 6}}今天{{else if eq $i 7}}明天{{else}}{{weekday $d}}{{end}}</option>
+        {{end}}
+      </select>
+      {{template "down"}}
+    </label>
+    <label class="ep-picker ep-mobile-pick">
+      <select aria-label="频道" id="channel">
+        {{range .Rows}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+      </select>
+      {{template "down"}}
+    </label>
+    <div class="ep-when">
+      <div class="ep-nav">
+        <button type="button" data-shift="-1" aria-label="前一时段">{{template "left"}}</button>
+        <span class="ep-range"></span>
+        <button type="button" data-shift="1" aria-label="后一时段">{{template "right"}}</button>
+      </div>
+      <button type="button" class="ep-jump">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+        现在
+      </button>
+    </div>
+    <div class="ep-zoom" role="group" aria-label="显示时长">
+      <button type="button" data-hours="1">1 小时</button>
+      <button type="button" data-hours="3" aria-pressed="true">3 小时</button>
+      <button type="button" data-hours="6">6 小时</button>
+    </div>
+  </div>
+  <div id="request" role="status"><span>正在读取节目单…</span><button type="button" id="retry" hidden>重试</button></div>
+  <div id="schedule" hidden>
+    <div class="ep-stage">
+      <div class="ep-board"></div>
+      <div class="ep-mob"></div>
+    </div>
+    <div class="ep-foot">
+      <div class="ep-key">
+        <span><i class="ep-swatch is-on"></i>正在播出</span>
+        <span><i class="ep-swatch is-gap"></i>节目缺口</span>
+        <span><i class="ep-swatch is-place"></i>整点占位</span>
+      </div>
+      <span class="ep-summary"></span>
+      <span class="ep-zone">北京时间 · UTC+8</span>
+    </div>
+    <div class="ep-info">
+      <div class="ep-symbol" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M9 22h6"/><path d="M10 9v6l5-3Z" fill="currentColor" stroke-width="1.2"/></svg>
+      </div>
+      <div class="ep-selection" aria-live="polite">
+        <h3><span id="title"></span><span class="ep-tag"></span></h3>
+        <div class="ep-facts"></div>
+        <p class="ep-desc" hidden></p>
+      </div>
+      <div class="ep-nav">
+        <button type="button" data-step="-1" aria-label="上一档" title="上一档">{{template "left"}}</button>
+        <button type="button" data-step="1" aria-label="下一档" title="下一档">{{template "right"}}</button>
+      </div>
+    </div>
+  </div>
+</section>
+{{end}}
+{{define "down"}}<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>{{end}}
+{{define "left"}}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>{{end}}
+{{define "right"}}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>{{end}}

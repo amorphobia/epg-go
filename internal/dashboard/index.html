@@ -4,122 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>节目单覆盖率 · EPG Go</title>
-<style>
-* { box-sizing: border-box }
-:root {
-  --ink: #152c36;
-  --muted: #556975;
-  --edge: #dfe6e9;
-  --accent: #00695d;
-}
-body {
-  margin: 0;
-  background: #f4f7f8;
-  color: var(--ink);
-  font: 14px/1.5 system-ui, "Microsoft YaHei", sans-serif;
-  font-variant-numeric: tabular-nums;
-}
-header { background: white; border-bottom: 1px solid var(--edge) }
-nav, main { width: min(1240px, 94%); margin: auto }
-nav, .brand, .heading, .tools, .legend, .filters, nav a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-nav { padding: 15px 0 }
-.brand { margin-right: auto; font-size: 20px; font-weight: 750; letter-spacing: -.5px }
-nav a, select, input {
-  border: 1px solid #ccd6db;
-  border-radius: 7px;
-  height: 36px;
-  background: white;
-  font: inherit;
-  color: var(--ink);
-  padding: 0 12px;
-}
-nav a { font-weight: 600; text-decoration: none; gap: 6px; font-size: 13px }
-nav a:hover, select:hover { border-color: var(--accent); color: var(--accent) }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
-.heading, .tools { justify-content: space-between; flex-wrap: wrap }
-.heading { margin: 28px 0 18px }
-h1 { margin: 0; font-size: 25px; font-weight: 680 }
-.updated, .legend, .note, th span, #total { color: var(--muted); font-size: 13px; font-weight: 400 }
-section { background: white; border: 1px solid var(--edge); border-radius: 12px }
-.tools { padding: 16px 18px }
-.filters { flex-wrap: wrap }
-label { position: relative; flex: 1 }
-label svg { position: absolute; left: 11px; top: 9px; color: var(--muted) }
-input { width: 100%; min-width: 150px; padding-left: 35px }
-input::placeholder { color: var(--muted) }
-.legend { gap: 18px }
-.legend i {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  margin-right: 6px;
-  background: currentColor;
-  vertical-align: -1px;
-}
-.full { color: #086448; background: #d5f4e7 }
-.partial { color: #854500; background: #ffedc5 }
-.empty { color: #a03240; background: #fce2e4 }
-.grid { overflow: auto; max-height: 72vh; border-radius: 0 0 12px 12px }
-table { width: 100%; min-width: 836px; table-layout: fixed; border-spacing: 0 }
-th, td { background: white; border-top: 1px solid var(--edge); padding: 6px 3px }
-th { font-weight: 600 }
-th:first-child {
-  position: sticky;
-  left: 0;
-  width: 21%;
-  text-align: left;
-  padding-left: 18px;
-  border-right: 1px solid var(--edge);
-  overflow-wrap: anywhere;
-}
-thead th { position: sticky; top: 0; z-index: 1; border-bottom: 1px solid var(--edge); background: #f7f9fa; padding-block: 10px }
-thead th:first-child { z-index: 2 }
-thead .today { box-shadow: inset 0 -3px var(--accent); background: #e7f7f2 }
-.today, .today span { color: var(--accent); font-weight: 700 }
-th span { display: block; font-size: 12px }
-#total { display: inline; padding-left: 6px }
-tbody tr:first-child > * { border-top: none }
-tbody tr:hover > * { background: #f4f7f8 }
-td:first-of-type { padding-left: 7px }
-td:last-child { padding-right: 7px }
-button, select { cursor: pointer }
-td button {
-  border: none;
-  width: 100%;
-  height: 38px;
-  border-radius: 5px;
-  font: inherit;
-  font-weight: 600;
-}
-td button:hover { box-shadow: inset 0 0 0 1px currentColor }
-.note { margin: 14px 0 24px }
-#none { text-align: center; padding: 28px; color: var(--muted) }
-dialog { max-width: 90%; color: var(--ink); border: none; border-radius: 12px; padding: 22px; overflow-wrap: anywhere }
-dialog::backdrop { background: #132d3e60 }
-h2 { margin: 0; font-size: 18px }
-dialog button { float: right; background: var(--accent); color: white; font: inherit; padding: 6px 20px; border: none; border-radius: 6px }
-[hidden] { display: none }
-@media (max-width: 640px) {
-  nav .brand { font-size: 17px; gap: 6px }
-  nav a { padding: 0 8px }
-  .heading { margin: 18px 0 12px; gap: 4px }
-  h1 { font-size: 22px }
-  .tools { padding: 12px }
-  .filters { width: 100% }
-  th:first-child { width: 118px; padding-left: 9px; font-size: 13px }
-  table { min-width: 710px }
-  .grid { max-height: 65vh }
-}
-</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2300695d'/%3E%3Cpath d='M7 16v4m6-11v14m6-10v10m6-12v5' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/dashboard.css">
+<link rel="stylesheet" href="/assets/timeline.css">
+<script type="module" src="/assets/dashboard.mjs"></script>
 </head>
 <body>
 <header>
-  <nav aria-label="节目单下载">
+  <nav aria-label="节目单视图与下载">
     <div class="brand">
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
         <rect fill="#00695d" width="32" height="32" rx="8"/>
@@ -127,7 +19,18 @@ dialog button { float: right; background: var(--accent); color: white; font: inh
       </svg>
       EPG Go
     </div>
+    <div class="views" hidden>
+      <button type="button" aria-pressed="true" aria-controls="coverage">
+        <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 10h18M3 15h18M9 10v11M15 10v11"/></svg>
+        八天覆盖率
+      </button>
+      <button type="button" aria-pressed="false" aria-controls="timeline">
+        <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M4 3v18M8 6h8M8 12h3m4 0h5M8 18h10"/></svg>
+        节目时间轴
+      </button>
+    </div>
     <a href="/epg.xml" download>{{template "download"}}XMLTV</a>
+    <a href="/epg.xml.gz" download>{{template "download"}}GZIP</a>
     <a href="/epg.json" download>{{template "download"}}JSON</a>
   </nav>
 </header>
@@ -135,102 +38,61 @@ dialog button { float: right; background: var(--accent); color: white; font: inh
   <div class="heading">
     <h1>节目单覆盖率</h1>
     <span class="updated">{{if .Updated}}更新于 {{.Updated}}{{else}}等待首次采集{{end}}</span>
+    <a id="refresh" href="/" hidden>节目单已更新，刷新八天覆盖率</a>
   </div>
-  <section aria-label="八天节目单覆盖率">
-    <div class="tools">
-      <div class="filters" hidden>
-        <label>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
-          </svg>
-          <input type="search" aria-label="搜索频道名称或 ID" placeholder="搜索频道名称或 ID">
-        </label>
-        <select aria-label="按八天覆盖情况筛选">
-          <option value="all">全部频道</option>
-          <option value="full">八天完整</option>
-          <option value="partial">有部分覆盖日</option>
-          <option value="empty">有空白日</option>
-        </select>
+  <div id="coverage">
+    <section aria-label="八天节目单覆盖率">
+      <div class="tools">
+        <div class="filters" hidden>
+          <label>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+            </svg>
+            <input type="search" aria-label="搜索频道名称或 ID" placeholder="搜索频道名称或 ID">
+          </label>
+          <select aria-label="按八天覆盖情况筛选">
+            <option value="all">全部频道</option>
+            <option value="full">八天完整</option>
+            <option value="partial">有部分覆盖日</option>
+            <option value="empty">有空白日</option>
+          </select>
+        </div>
+        <div class="legend">
+          <span><i class="full"></i>完整</span>
+          <span><i class="partial"></i>部分覆盖</span>
+          <span><i class="empty"></i>无数据</span>
+        </div>
       </div>
-      <div class="legend">
-        <span><i class="full"></i>完整</span>
-        <span><i class="partial"></i>部分覆盖</span>
-        <span><i class="empty"></i>无数据</span>
-      </div>
-    </div>
-    <div class="grid">
-      <table aria-label="各频道每日真实节目覆盖率">
-        <thead><tr>
-          <th scope="col">频道<span id="total" aria-live="polite">{{len .Rows}}</span></th>
-          {{range $i, $day := .Days}}{{$d := date $day}}
-          <th scope="col"{{if eq $i 6}} class="today"{{end}}>
-            <time datetime="{{$day}}">{{$d.Format "01/02"}}</time>
-            <span>{{if eq $i 6}}今天{{else if eq $i 7}}明天{{else}}{{weekday $d}}{{end}}</span>
-          </th>
-          {{end}}
-        </tr></thead>
-        <tbody>
-        {{range .Rows}}
-          <tr>
-            <th scope="row">{{.Name}}{{if ne .ID .Name}} <span>{{.ID}}</span>{{end}}</th>
-            {{range .Cells}}
-            <td><button type="button" class="{{.Status}}" aria-haspopup="dialog"
-              title="{{if .Count}}来源 {{.Source}} · {{.Count}} 个节目 · 覆盖{{if .Minutes}} {{.Minutes}}{{else}}不足 1{{end}} 分钟{{else}}无真实节目，全天使用占位节目{{end}}">{{.Percent}}</button></td>
+      <div class="grid">
+        <table aria-label="各频道每日真实节目覆盖率">
+          <thead><tr>
+            <th scope="col">频道<span id="total" aria-live="polite">{{len .Rows}}</span></th>
+            {{range $i, $day := .Days}}{{$d := date $day}}
+            <th scope="col"{{if eq $i 6}} class="today"{{end}}>
+              <time datetime="{{$day}}">{{$d.Format "01/02"}}</time>
+              <span>{{if eq $i 6}}今天{{else if eq $i 7}}明天{{else}}{{weekday $d}}{{end}}</span>
+            </th>
             {{end}}
-          </tr>
-        {{end}}
-        </tbody>
-      </table>
-      <p id="none"{{if .Rows}} hidden{{end}}>{{if .Rows}}未找到匹配的频道{{else}}暂无频道{{end}}</p>
-    </div>
-  </section>
-  <p class="note">按北京时间统计每天 1,440 分钟内的真实节目时长，整点占位节目不计入覆盖率。<span hidden id="hint">点击覆盖率查看来源和节目数。</span></p>
+          </tr></thead>
+          <tbody>
+          {{range .Rows}}
+            <tr data-channel="{{.ID}}">
+              <th scope="row">{{.Name}}{{if ne .ID .Name}} <span>{{.ID}}</span>{{end}}</th>
+              {{range .Cells}}
+              <td><button type="button" class="{{.Status}}" aria-controls="timeline"
+                title="{{if .Count}}来源 {{.Source}} · {{.Count}} 个节目 · 覆盖{{if .Minutes}} {{.Minutes}}{{else}}不足 1{{end}} 分钟{{else}}无真实节目，全天使用占位节目{{end}}">{{.Percent}}</button></td>
+              {{end}}
+            </tr>
+          {{end}}
+          </tbody>
+        </table>
+        <p id="none"{{if .Rows}} hidden{{end}}>{{if .Rows}}未找到匹配的频道{{else}}暂无频道{{end}}</p>
+      </div>
+    </section>
+    <p class="note">按北京时间统计每天 1,440 分钟内的真实节目时长，整点占位节目不计入覆盖率。<span hidden id="hint">点击覆盖率查看节目时间轴，部分覆盖日优先定位缺口。</span></p>
+  </div>
+  {{template "timeline" .}}
 </main>
-<dialog aria-labelledby="detail">
-  <h2 id="detail"></h2>
-  <p></p>
-  <form method="dialog"><button>关闭</button></form>
-</dialog>
-<script>
-const table = document.querySelector('table');
-const rows = table.tBodies[0].rows;
-const search = document.querySelector('input');
-const statusFilter = document.querySelector('select');
-
-function filter() {
-  const text = search.value.trim().toLowerCase();
-  const status = statusFilter.value;
-  let total = 0;
-  for (const row of rows) {
-    const matches = status === 'all' || (status === 'full'
-      ? !row.querySelector('.partial, .empty')
-      : row.querySelector('.' + status));
-    row.hidden = !matches || !row.cells[0].textContent.toLowerCase().includes(text);
-    if (!row.hidden) total++;
-  }
-  document.querySelector('#none').hidden = total > 0;
-  document.querySelector('#total').textContent = total;
-}
-search.addEventListener('input', filter);
-statusFilter.addEventListener('change', filter);
-document.querySelector('.filters').hidden = false;
-const grid = document.querySelector('.grid');
-grid.scrollLeft = grid.scrollWidth;
-
-const dialog = document.querySelector('dialog');
-if (dialog.showModal) {
-  document.querySelector('#hint').hidden = false;
-  table.addEventListener('click', event => {
-    const button = event.target.closest('button');
-    if (!button) return;
-    const day = table.tHead.rows[0].cells[button.parentElement.cellIndex].querySelector('time');
-    const channel = button.closest('tr').cells[0].textContent.trim();
-    document.querySelector('#detail').textContent = channel + ' · ' + day.dateTime;
-    dialog.querySelector('p').textContent = button.title;
-    dialog.showModal();
-  });
-}
-</script>
 </body>
 </html>
 {{define "download"}}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>{{end}}

@@ -99,9 +99,21 @@ func (s *Store) Save(ctx context.Context, now time.Time, g model.Guide, priority
 // Read returns a consistent snapshot and the most recent successful update
 // within the requested date range.
 func (s *Store) Read(ctx context.Context, from, until time.Time) (model.Guide, time.Time, error) {
-	rows, err := s.db.QueryContext(ctx, `
+	return s.ReadChannel(ctx, from, until, "")
+}
+
+// ReadChannel restricts the snapshot to id before decoding the programme data.
+// An empty id selects all channels.
+func (s *Store) ReadChannel(ctx context.Context, from, until time.Time, id string) (model.Guide, time.Time, error) {
+	query := `
 		SELECT day,channel,source,updated,programmes FROM schedules
-		WHERE day>=? AND day<?`, from.Unix(), until.Unix())
+		WHERE day>=? AND day<?`
+	args := []any{from.Unix(), until.Unix()}
+	if id != "" {
+		query += " AND channel=?"
+		args = append(args, id)
+	}
+	rows, err := s.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, time.Time{}, err
 	}

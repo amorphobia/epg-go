@@ -2,10 +2,11 @@
 package dashboard
 
 import (
-	_ "embed"
+	"embed"
 	"fmt"
 	"html/template"
 	"io"
+	"net/http"
 	"strings"
 	"time"
 )
@@ -57,13 +58,29 @@ func weekday(d time.Time) string {
 	return [...]string{"周日", "周一", "周二", "周三", "周四", "周五", "周六"}[d.Weekday()]
 }
 
-//go:embed index.html
-var html string
+//go:embed index.html timeline.html assets/*.css assets/*.mjs
+var assets embed.FS
 
-var report = template.Must(template.New("coverage").Funcs(template.FuncMap{
+// ServeAsset serves the built-in dashboard without a filesystem dependency.
+func ServeAsset(w http.ResponseWriter, r *http.Request) {
+	name := r.PathValue("file")
+	switch {
+	case strings.HasSuffix(name, ".mjs"):
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+	case strings.HasSuffix(name, ".css"):
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+	default:
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-cache")
+	http.ServeFileFS(w, r, assets, "assets/"+name)
+}
+
+var report = template.Must(template.New("index.html").Funcs(template.FuncMap{
 	"date":    dateLabel,
 	"weekday": weekday,
-}).Parse(html))
+}).ParseFS(assets, "index.html", "timeline.html"))
 
 func Render(w io.Writer, data Page) error {
 	return report.Execute(w, data)

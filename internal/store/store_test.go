@@ -57,6 +57,34 @@ func TestConcurrentSnapshots(t *testing.T) {
 	}
 }
 
+func TestReadChannel(t *testing.T) {
+	db, err := Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	ctx := t.Context()
+	today := model.Midnight(time.Now())
+	tomorrow := today.AddDate(0, 0, 1)
+	for i, id := range []string{"湖南卫视", "CCTV5+"} {
+		g := model.Guide{
+			{Channel: id, Date: today}: {Source: "s", Programmes: []model.Programme{
+				{Title: id, Start: today, Stop: tomorrow},
+			}},
+		}
+		if err := db.Save(ctx, today.Add(time.Duration(i)*time.Hour), g, func(string, string) int { return 0 }); err != nil {
+			t.Fatal(err)
+		}
+	}
+	g, updated, err := db.ReadChannel(ctx, today, tomorrow, "湖南卫视")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(g) != 1 || len(g[model.Key{Channel: "湖南卫视", Date: today}].Programmes) != 1 || !updated.Equal(today) {
+		t.Fatalf("single channel snapshot included other data: %v, %v", g, updated)
+	}
+}
+
 func TestShortOvernightFragmentStillNeedsBackfill(t *testing.T) {
 	db, err := Open(":memory:")
 	if err != nil {
