@@ -19,18 +19,46 @@ chmod +x ./epg-go-linux-amd64-v2
 
 打开 [覆盖率页面](http://127.0.0.1:8899/)。服务先开始监听，随后在后台采集。空库第一次启动时，页面可能短暂显示无数据。IPTV 播放器的 EPG 地址可填 `http://服务器地址:8899/epg.xml.gz`，播放列表的 `tvg-id` 填 [channels.yaml](channels.yaml) 中的外层 `id`。
 
-默认监听 `:8899` 的全部网络接口，只提供只读 HTTP 接口，无内置认证。只在本机使用时可指定 `-listen 127.0.0.1:8899`。用 Ctrl+C 停止，重启会继续使用原库。
+默认监听 `:8899` 的全部网络接口，只提供只读 HTTP 接口，无内置认证。只在本机使用时可指定 `--listen 127.0.0.1:8899`。用 Ctrl+C 停止，重启会继续使用原库。
 
-| 参数 | 用途 |
-| --- | --- |
-| `-listen :8899` | 监听地址及端口 |
-| `-db epg.db` | SQLite 文件。父目录须已存在且可写 |
-| `-config 文件路径` | 指定 YAML。显式指定的文件缺失或校验不通过会报错退出 |
-| `-print-config` | 向标准输出写入内置 YAML 后退出 |
-| `-once` | 采集一轮后退出，不启动 HTTP。已配置采集但所有源均无可用节目时退出码非零 |
-| `-offline` | 仅用本地数据库提供查询，不联网、不启动定时采集。不能与 `-once` 同用 |
+## 启动参数
 
-相对路径都从进程的**工作目录**解析。在 Windows 任务计划或其他进程管理器中，固定工作目录或传入绝对路径。建议只让一个进程负责同一数据库的采集。SQLite 使用 WAL，复制数据库前先停止服务，或用 SQLite 备份接口。
+长参数必须以 `--` 开头，单字母短参数必须以 `-` 开头。升级时请同步修改启动脚本和计划任务，例如将 `-config` 改为 `--config` 或 `-c`，将 `-print-config` 改为 `--print-config` 或 `-p`。旧的单连字符长参数会报错退出。
+
+| 长参数 | 短参数 | 用途 |
+| --- | --- | --- |
+| `--listen ADDR` | `-l` | HTTP 监听地址及端口，默认 `:8899` |
+| `--db FILE` | `-d` | SQLite 文件，默认 `epg.db`。父目录须已存在且可写 |
+| `--config FILE` | `-c` | 指定频道 YAML，优先于可执行文件旁的配置 |
+| `--print-config` | `-p` | 向标准输出写入内置 YAML 后退出，不读取外部配置 |
+| `--once` | `-o` | 采集一轮后退出，不启动 HTTP。已配置采集但所有源均无可用节目时退出码非零 |
+| `--offline` | `-n` | 仅用本地数据库提供查询，不联网、不启动定时采集。不能与 `--once` 同用 |
+| `--help` | `-h` | 显示帮助后退出 |
+
+带值的参数支持空格和等号，例如 `--config channels.local.yaml`、`-c channels.local.yaml` 和 `--config=channels.local.yaml`。文件名以连字符开头时使用等号或加上目录前缀。
+
+`--config` 和 `--db` 显式给出的相对路径，以及默认的 `epg.db`，都从进程的**工作目录**解析。在 Windows 计划任务或系统服务中，建议为数据库指定绝对路径。只让一个进程负责同一数据库的采集。SQLite 使用 WAL，复制数据库前先停止服务，或用 SQLite 备份接口。
+
+## 采集代理
+
+启动前可在服务进程的环境中设置 `HTTP_PROXY` 和 `HTTPS_PROXY`。央视网和 XMLTV 采集按目标 URL 的协议分别使用这两个变量。默认节目源使用 HTTPS，请设置 `HTTPS_PROXY`。两个变量可以填写同一个支持 CONNECT 的 HTTP 代理地址。
+
+以下 PowerShell 示例使用本机 7890 端口的代理，地址和端口请按实际情况修改。
+
+```powershell
+$env:HTTP_PROXY = "http://127.0.0.1:7890"
+$env:HTTPS_PROXY = "http://127.0.0.1:7890"
+$env:NO_PROXY = "localhost,127.0.0.1,.example.org"
+.\bin\epg-go-windows-amd64-v2.exe
+```
+
+Linux 可为单次采集指定代理。
+
+```sh
+HTTP_PROXY=http://127.0.0.1:7890 HTTPS_PROXY=http://127.0.0.1:7890 ./epg-go-linux-amd64-v2 --once
+```
+
+`NO_PROXY` 接受逗号分隔的主机名、域名或 IP，匹配时直连。localhost 和回环地址默认直连。未设置对应代理时也会直连。修改环境变量后重启服务。代理只用于访问上游，不改变本机 HTTP 监听地址。
 
 ## 上海 IPTV 和全国频道
 
@@ -92,14 +120,20 @@ JSON 结构示例，示意只有一段真实节目的日期
 
 ## 频道与来源
 
-默认使用工作目录下的 `channels.yaml`，文件不存在时自动使用编译进程序的同一份配置。也可以导出为独立文件，修改后用 `-config` 指向它。修改配置后需重启。不要把私有 URL 写入准备分发的内置文件。
+分发时只需提供可执行文件。启动时按以下顺序选择一份配置，外部配置完整替代内置配置，彼此不合并。
+
+1. 指定了 `--config FILE` 或 `-c FILE` 时，只读取指定文件。文件不存在、不可读或校验失败都会报错退出。
+2. 省略该参数时，读取**可执行文件同目录**的 `channels.yaml`。文件存在但不可读或校验失败时也会报错退出。
+3. 同目录没有 `channels.yaml` 时，使用构建时内置的默认配置。
+
+例如，从仓库根目录运行 `.\bin\epg-go-windows-amd64-v2.exe` 会自动查找 `.\bin\channels.yaml`。若原来把配置放在工作目录，请将它移到可执行文件旁，或显式指定 `--config .\channels.yaml`。修改配置后需重启。不要把私有 URL 写入准备分发的内置文件。
 
 ```powershell
-.\bin\epg-go-windows-amd64-v2.exe -print-config | Set-Content -Encoding utf8 channels.local.yaml
-.\bin\epg-go-windows-amd64-v2.exe -config channels.local.yaml
+.\bin\epg-go-windows-amd64-v2.exe --print-config | Set-Content -Encoding utf8 channels.local.yaml
+.\bin\epg-go-windows-amd64-v2.exe --config channels.local.yaml
 ```
 
-升级时保留了原有 52 个频道的 ID 和来源顺序，原 SQLite 库可继续使用。上海清单的 `CGTN` 复用 `CGTN英语` 的历史。若工作目录已有自定义 `channels.yaml`，它仍会优先于内置配置。可用 `-print-config` 导出到新文件，再合并自己的设置。以下为配置片段。
+升级时保留了原有 52 个频道的 ID 和来源顺序，原 SQLite 库可继续使用。上海清单的 `CGTN` 复用 `CGTN英语` 的历史。使用自定义配置时，可用 `--print-config` 将新版内置配置导出到新文件，再合并自己的设置。以下为配置片段。
 
 ```yaml
 sources:
@@ -160,4 +194,4 @@ CGO_ENABLED=0 GOOS=windows GOARCH=amd64 GOAMD64=v2 go build -trimpath -ldflags="
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v2 go build -trimpath -ldflags="-s -w" -o epg-go .
 ```
 
-单元测试仅使用本地样本、临时 SQLite 和回环 HTTP，不请求真实上游。可额外用 Node.js 运行 `node --test internal/dashboard/schedule.test.mjs` 验证时区、节目缺口和覆盖率，构建与部署不依赖 Node.js。要检查来源可用性，可对独立库先运行 `-once -db check.db`，再运行 `-offline -db check.db` 检查页面和导出。开发约定见 [AGENTS.md](AGENTS.md)，实施阶段见 [PLAN.md](PLAN.md)。
+单元测试仅使用本地样本、临时 SQLite 和回环 HTTP，不请求真实上游。可额外用 Node.js 运行 `node --test internal/dashboard/schedule.test.mjs` 验证时区、节目缺口和覆盖率，构建与部署不依赖 Node.js。要检查来源可用性，可对独立库先运行 `--once --db check.db`，再运行 `--offline --db check.db` 检查页面和导出。开发约定见 [AGENTS.md](AGENTS.md)，实施阶段见 [PLAN.md](PLAN.md)。

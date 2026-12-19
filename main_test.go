@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -88,23 +89,89 @@ func TestRegionalLineup(t *testing.T) {
 	}
 }
 
-func TestStandaloneConfig(t *testing.T) {
-	if _, err := config.Parse(defaults); err != nil {
-		t.Fatal(err)
-	}
+func TestConfigPrecedence(t *testing.T) {
 	t.Chdir(t.TempDir())
-	cfg, err := loadConfig("")
-	if err != nil || len(cfg.Channels) == 0 {
-		t.Fatalf("missing embedded channels: %v", err)
+	bin := t.TempDir()
+	exe := func() (string, error) { return filepath.Join(bin, "epg-go"), nil }
+	sidecar := filepath.Join(bin, "channels.yaml")
+	write := func(path, data string) {
+		t.Helper()
+		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
 	}
-	if _, err := loadConfig("missing.yaml"); !os.IsNotExist(err) {
+	check := func(path, id string) {
+		t.Helper()
+		cfg, err := loadConfig(path, exe)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(cfg.Channels) != 1 || cfg.Channels[0].ID != id {
+			t.Fatalf("path %q: got %d channels, want only %q", path, len(cfg.Channels), id)
+		}
+	}
+
+	write("channels.yaml", "channels: [{id: cwd, name: Test}]")
+	cfg, err := loadConfig("", exe)
+	if err != nil || len(cfg.Channels) < 113 || cfg.Channels[0].ID != "上海新闻综合" {
+		t.Fatalf("expected embedded lineup, ignoring working directory: %v", err)
+	}
+	write(sidecar, "channels: [{id: adjacent, name: Test}]")
+	check("", "adjacent")
+	check("channels.yaml", "cwd")
+	other := filepath.Join(t.TempDir(), "自定义 频道.yaml")
+	write(other, "channels: [{id: explicit, name: Test}]")
+	check(other, "explicit")
+	if _, err := loadConfig("missing.yaml", exe); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("explicit path silently ignored: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(".", "channels.yaml"), []byte("channels: [{id: test, name: Test}]"), 0600); err != nil {
-		t.Fatal(err)
+	write(other, "channels: []")
+	if _, err := loadConfig(other, exe); err == nil || !strings.Contains(err.Error(), other) {
+		t.Fatalf("expected invalid explicit file error, got %v", err)
 	}
-	cfg, err = loadConfig("")
-	if err != nil || len(cfg.Channels) != 1 || cfg.Channels[0].ID != "test" {
-		t.Fatalf("override: %v", err)
+	write(sidecar, "bad: [")
+	if _, err := loadConfig("", exe); err == nil || !strings.Contains(err.Error(), sidecar) {
+		t.Fatalf("expected invalid adjacent file error, got %v", err)
+	}
+	check("channels.yaml", "cwd")
+}
+
+func TestOptions(t *testing.T) {
+	for _, tt := range []struct {
+		args []string
+		want options
+	}{
+		{nil, options{listen: ":8899", db: "epg.db"}},
+		{[]string{"--config", "a.yaml", "--listen=:1234", "--db", "a.db", "--once"},
+			options{config: "a.yaml", listen: ":1234", db: "a.db", once: true}},
+		{[]string{"-c=a.yaml", "-l", ":1234", "-d", "a.db", "-o"},
+			options{config: "a.yaml", listen: ":1234", db: "a.db", once: true}},
+		{[]string{"-c", "a.yaml", "--listen", ":1234", "-d=a.db", "--offline", "--once=false"},
+			options{config: "a.yaml", listen: ":1234", db: "a.db", offline: true}},
+		{[]string{"--offline"}, options{listen: ":8899", db: "epg.db", offline: true}},
+		{[]string{"-n"}, options{listen: ":8899", db: "epg.db", offline: true}},
+		{[]string{"--print-config"}, options{listen: ":8899", db: "epg.db", printConfig: true}},
+		{[]string{"-p"}, options{listen: ":8899", db: "epg.db", printConfig: true}},
+	} {
+		got, err := parseOptions(tt.args)
+		if err != nil || got != tt.want {
+			t.Errorf("%q: got %+v, %v, want %+v", tt.args, got, err, tt.want)
+		}
+	}
+	for _, help := range []string{"-h", "--help"} {
+		if got, err := parseOptions([]string{help}); err != nil || !got.help {
+			t.Errorf("%s: got %v", help, err)
+		}
+	}
+	for _, args := range [][]string{
+		{"-n", "--once"}, {"--offline", "-o"}, {"--config"}, {"--config="},
+		{"-c", " "}, {"--db", "--once"}, {"-o=bad"}, {"--unknown"}, {"unexpected"},
+		{"-config", "a.yaml"}, {"-listen=:8899"}, {"-db", "test.db"}, {"-print-config"},
+		{"-offline"}, {"-once"}, {"-help"},
+		{"--c", "a.yaml"}, {"--l=:8899"}, {"--d", "test.db"}, {"--p"}, {"--o"}, {"--n"}, {"--h"},
+	} {
+		if _, err := parseOptions(args); err == nil {
+			t.Errorf("expected error for %q", args)
+		}
 	}
 }

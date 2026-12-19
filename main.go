@@ -5,13 +5,13 @@ import (
 	"context"
 	_ "embed"
 	"errors"
-	"flag"
 	"fmt"
 	"log"
 	"net"
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -25,31 +25,31 @@ import (
 var defaults []byte
 
 func main() {
-	if err := run(); err != nil {
+	opts, err := parseOptions(os.Args[1:])
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		fmt.Fprint(os.Stderr, usage)
+		os.Exit(2)
+	}
+	if opts.help {
+		fmt.Print(usage)
+		return
+	}
+	if err := run(opts); err != nil {
 		log.Fatal(err)
 	}
 }
 
-func run() error {
-	listen := flag.String("listen", ":8899", "HTTP 监听地址")
-	path := flag.String("config", "", "频道 YAML 文件，默认读取当前目录的 channels.yaml，缺省时用内置配置")
-	dbPath := flag.String("db", "epg.db", "SQLite 文件路径")
-	once := flag.Bool("once", false, "采集一次后退出")
-	offline := flag.Bool("offline", false, "只提供本地节目单，禁用采集")
-	printConfig := flag.Bool("print-config", false, "输出内置频道 YAML 后退出")
-	flag.Parse()
-	if *printConfig {
+func run(opts options) error {
+	if opts.printConfig {
 		_, err := os.Stdout.Write(defaults)
 		return err
 	}
-	if flag.NArg() != 0 || (*once && *offline) {
-		return errors.New("参数冲突或包含额外参数，请使用 -help 查看用法")
-	}
-	cfg, err := loadConfig(*path)
+	cfg, err := loadConfig(opts.config, os.Executable)
 	if err != nil {
 		return err
 	}
-	db, err := store.Open(*dbPath)
+	db, err := store.Open(opts.db)
 	if err != nil {
 		return fmt.Errorf("打开数据库：%w", err)
 	}
@@ -57,19 +57,19 @@ func run() error {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 	c := collect.New(cfg, db)
-	if *once {
+	if opts.once {
 		return c.Refresh(ctx, time.Now())
 	}
-	listener, err := net.Listen("tcp", *listen)
+	listener, err := net.Listen("tcp", opts.listen)
 	if err != nil {
 		return err
 	}
 	s := &http.Server{Handler: server.New(cfg, db), ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 90 * time.Second}
-	log.Printf("HTTP %s，%d 个频道，数据库 %s", listener.Addr(), len(cfg.Channels), *dbPath)
+	log.Printf("HTTP %s，%d 个频道，数据库 %s", listener.Addr(), len(cfg.Channels), opts.db)
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		if !*offline {
+		if !opts.offline {
 			c.Run(ctx)
 		}
 	}()
@@ -87,16 +87,27 @@ func run() error {
 	return err
 }
 
-func loadConfig(path string) (*config.Config, error) {
-	useDefault := path == ""
-	if useDefault {
-		path = "channels.yaml"
+// Resolve the executable only for automatic discovery. Explicit relative paths
+// keep their usual meaning relative to the process working directory.
+func loadConfig(path string, executable func() (string, error)) (*config.Config, error) {
+	automatic := path == ""
+	if automatic {
+		exe, err := executable()
+		if err != nil {
+			return nil, fmt.Errorf("无法定位可执行文件：%w", err)
+		}
+		path = filepath.Join(filepath.Dir(exe), "channels.yaml")
 	}
 	data, err := os.ReadFile(path)
-	if useDefault && errors.Is(err, os.ErrNotExist) {
-		data = defaults
-	} else if err != nil {
+	if automatic && errors.Is(err, os.ErrNotExist) {
+		return config.Parse(defaults)
+	}
+	if err != nil {
 		return nil, err
 	}
-	return config.Parse(data)
+	cfg, err := config.Parse(data)
+	if err != nil {
+		return nil, fmt.Errorf("配置文件 %s 无效：%w", path, err)
+	}
+	return cfg, nil
 }

@@ -28,7 +28,10 @@ type Collector struct {
 }
 
 func New(cfg *config.Config, db *store.Store) *Collector {
-	return &Collector{cfg: cfg, db: db, client: &http.Client{Timeout: 45 * time.Second}, delay: 250 * time.Millisecond}
+	// The standard transport uses http.ProxyFromEnvironment for both XMLTV
+	// and CCTV downloads, including NO_PROXY and loopback exclusions.
+	client := &http.Client{Transport: http.DefaultTransport, Timeout: 45 * time.Second}
+	return &Collector{cfg: cfg, db: db, client: client, delay: 250 * time.Millisecond}
 }
 
 // Run refreshes at startup and every five hours, never overlapping a run.
