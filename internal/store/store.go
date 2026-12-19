@@ -15,18 +15,27 @@ import (
 )
 
 type Store struct {
-	db *sql.DB
+	db   *sql.DB
+	path string
 }
 
 func Open(path string) (*Store, error) {
-	db, err := sql.Open("sqlite", path)
+	db, err := connect(path, "rwc")
 	if err != nil {
 		return nil, err
 	}
-	// Keep connection-local settings stable, including for in-memory tests.
-	db.SetMaxOpenConns(1)
+	// Pointer maps must be enabled before the first table and before WAL.
+	// Never rebuild an existing database during normal startup.
+	var pages int64
+	err = db.QueryRow("PRAGMA page_count").Scan(&pages)
+	if err == nil && pages == 0 {
+		_, err = db.Exec("PRAGMA auto_vacuum=INCREMENTAL")
+	}
+	if err != nil {
+		db.Close()
+		return nil, err
+	}
 	_, err = db.Exec(`
-		PRAGMA busy_timeout=5000;
 		PRAGMA journal_mode=WAL;
 		CREATE TABLE IF NOT EXISTS schedules (
 			day INTEGER NOT NULL,
@@ -36,12 +45,16 @@ func Open(path string) (*Store, error) {
 			updated INTEGER NOT NULL,
 			programmes TEXT NOT NULL,
 			PRIMARY KEY(day, channel)
+		) WITHOUT ROWID;
+		CREATE TABLE IF NOT EXISTS epg_state (
+			key TEXT PRIMARY KEY,
+			value INTEGER NOT NULL
 		) WITHOUT ROWID;`)
 	if err != nil {
 		db.Close()
 		return nil, err
 	}
-	return &Store{db}, nil
+	return &Store{db: db, path: path}, nil
 }
 
 func (s *Store) Close() error { return s.db.Close() }
@@ -65,7 +78,16 @@ func (s *Store) Save(ctx context.Context, now time.Time, g model.Guide, priority
 		return err
 	}
 	defer prev.Close()
-	put, err := tx.PrepareContext(ctx, "INSERT OR REPLACE INTO schedules(day,channel,source,coverage,updated,programmes) VALUES(?,?,?,?,?,?)")
+	// Compare the stored JSON in SQLite so identical refreshes leave both the
+	// programme pages and the content timestamp untouched.
+	put, err := tx.PrepareContext(ctx, `
+		INSERT INTO schedules(day,channel,source,coverage,updated,programmes) VALUES(?,?,?,?,?,?)
+		ON CONFLICT(day,channel) DO UPDATE SET
+			source=excluded.source, coverage=excluded.coverage,
+			updated=excluded.updated, programmes=excluded.programmes
+		WHERE schedules.source <> excluded.source
+		   OR schedules.coverage <> excluded.coverage
+		   OR schedules.programmes <> excluded.programmes`)
 	if err != nil {
 		return err
 	}
@@ -110,7 +132,7 @@ func (s *Store) queryDays(ctx context.Context, from, until time.Time, ids []stri
 	return s.db.QueryContext(ctx, query, args...)
 }
 
-// Read returns a consistent snapshot and the most recent successful update
+// Read returns a consistent snapshot and the most recent content change
 // for the selected channels in the requested date range. Omit ids for all.
 func (s *Store) Read(ctx context.Context, from, until time.Time, ids ...string) (model.Guide, time.Time, error) {
 	rows, err := s.queryDays(ctx, from, until, ids, "programmes")

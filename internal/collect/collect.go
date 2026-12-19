@@ -102,6 +102,14 @@ func (c *Collector) Refresh(ctx context.Context, now time.Time) error {
 			log.Printf("%s 获取到 %d 份频道日节目单", name, len(g))
 		}
 	}
+	// Maintenance is independent of source availability. Its failure must not
+	// undo published listings or obscure a failed collection.
+	if err := c.db.FinishRefresh(ctx, now, received); err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		log.Printf("数据库维护失败：%v", err)
+	}
 	if attempted && !received {
 		return errors.New("所有来源均未返回可用节目")
 	}

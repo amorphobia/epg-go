@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -15,6 +16,46 @@ import (
 	"epg-go/internal/model"
 	"epg-go/internal/store"
 )
+
+func TestRefreshTimeIsSeparateFromProgrammeChanges(t *testing.T) {
+	ctx := t.Context()
+	today := model.Midnight(time.Now())
+	var fail atomic.Bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if fail.Load() {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
+		fmt.Fprintf(w, `<tv><programme channel="ch" start="%s000000" stop="%s010000"><title>节目</title></programme></tv>`,
+			today.Format("20060102"), today.Format("20060102"))
+	}))
+	defer srv.Close()
+	path := filepath.Join(t.TempDir(), "test.db")
+	db, err := store.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	c := New(&config.Config{
+		Sources:  map[string]config.Source{"xml": {Type: "xmltv", URL: srv.URL}},
+		Channels: []config.Channel{{ID: "tv", Feeds: []config.Feed{{Source: "xml", ID: "ch"}}}},
+	}, db)
+	for i := range 3 {
+		fail.Store(i == 2)
+		now := today.Add(time.Duration(i) * interval)
+		if err := c.Refresh(ctx, now); (err != nil) != fail.Load() {
+			t.Fatalf("refresh %d: %v", i, err)
+		}
+		stats, err := store.Inspect(ctx, path)
+		if err != nil || !stats.LastSuccess.Equal(today.Add(time.Duration(min(i, 1))*interval)) {
+			t.Fatalf("refresh %d: last success %v, %v", i, stats.LastSuccess, err)
+		}
+		_, changed, err := db.Coverage(ctx, today, today.AddDate(0, 0, 1))
+		if err != nil || !changed.Equal(today) {
+			t.Fatalf("refresh %d: content changed at %v, %v", i, changed, err)
+		}
+	}
+}
 
 func TestRefresh(t *testing.T) {
 	ctx := t.Context()
