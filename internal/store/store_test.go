@@ -3,11 +3,59 @@ package store
 import (
 	"context"
 	"path/filepath"
+	"strconv"
 	"testing"
 	"time"
 
 	"epg-go/internal/model"
 )
+
+func TestConcurrentSnapshots(t *testing.T) {
+	db, err := Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	ctx := t.Context()
+	today := model.Midnight(time.Now())
+	guide := func(version int) model.Guide {
+		g := make(model.Guide)
+		for _, id := range []string{"one", "two"} {
+			g[model.Key{Channel: id, Date: today}] = model.Day{Source: "a", Programmes: []model.Programme{{
+				Start: today, Stop: today.Add(time.Hour), Title: strconv.Itoa(version),
+			}}}
+		}
+		return g
+	}
+	rank := func(_, _ string) int { return 0 }
+	if err := db.Save(ctx, today, guide(0), rank); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() {
+		for i := 1; i <= 20; i++ {
+			if err := db.Save(ctx, today, guide(i), rank); err != nil {
+				done <- err
+				return
+			}
+		}
+		done <- nil
+	}()
+	for range 20 {
+		g, _, err := db.Read(ctx, today, today.AddDate(0, 0, 1))
+		if err != nil || len(g) != 2 {
+			t.Fatalf("incomplete read: %v, %v", g, err)
+		}
+		a := g[model.Key{Channel: "one", Date: today}].Programmes[0].Title
+		b := g[model.Key{Channel: "two", Date: today}].Programmes[0].Title
+		if a != b {
+			t.Fatalf("mixed versions %q and %q", a, b)
+		}
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+}
 
 func TestShortOvernightFragmentStillNeedsBackfill(t *testing.T) {
 	db, err := Open(":memory:")
