@@ -1,0 +1,174 @@
+# 公开节目单来源。每个频道只引用需要的来源。
+sources:
+  cctv:
+    type: cctv
+    url: https://api.cntv.cn/epg/getEpgInfoByChannelNew
+  zsdc:
+    type: xmltv
+    url: https://epg.zsdc.eu.org/t.xml.gz
+
+# 外层 id 用于订阅和历史记录，feeds 中的 id 对应上游频道名或编号。
+# feeds 从左到右按优先级排列，每个频道每天只选一份节目单。
+# 暂无来源可用时可写 feeds: []，整日没有已存节目才显示 24 个“精彩节目”。
+channels:
+  # 央视优先使用央视网，缺失时由 XMLTV 补齐。
+  - id: CCTV1
+    name: CCTV-1 综合
+    feeds: [{source: cctv, id: cctv1}, {source: zsdc, id: CCTV1}]
+  - id: CCTV2
+    name: CCTV-2 财经
+    feeds: [{source: cctv, id: cctv2}, {source: zsdc, id: CCTV2}]
+  - id: CCTV3
+    name: CCTV-3 综艺
+    feeds: [{source: cctv, id: cctv3}, {source: zsdc, id: CCTV3}]
+  - id: CCTV4
+    name: CCTV-4 中文国际（亚洲）
+    feeds: [{source: cctv, id: cctv4}, {source: zsdc, id: CCTV4}]
+  - id: CCTV5
+    name: CCTV-5 体育
+    feeds: [{source: cctv, id: cctv5}, {source: zsdc, id: CCTV5}]
+  - id: CCTV5+
+    name: CCTV-5+ 体育赛事
+    feeds: [{source: cctv, id: cctv5plus}, {source: zsdc, id: CCTV5+}]
+  - id: CCTV6
+    name: CCTV-6 电影
+    feeds: [{source: cctv, id: cctv6}, {source: zsdc, id: CCTV6}]
+  - id: CCTV7
+    name: CCTV-7 国防军事
+    feeds: [{source: cctv, id: cctv7}, {source: zsdc, id: CCTV7}]
+  - id: CCTV8
+    name: CCTV-8 电视剧
+    feeds: [{source: cctv, id: cctv8}, {source: zsdc, id: CCTV8}]
+  - id: CCTV9
+    name: CCTV-9 纪录
+    feeds: [{source: cctv, id: cctvjilu}, {source: zsdc, id: CCTV9}]
+  - id: CCTV10
+    name: CCTV-10 科教
+    feeds: [{source: cctv, id: cctv10}, {source: zsdc, id: CCTV10}]
+  - id: CCTV11
+    name: CCTV-11 戏曲
+    feeds: [{source: cctv, id: cctv11}, {source: zsdc, id: CCTV11}]
+  - id: CCTV12
+    name: CCTV-12 社会与法
+    feeds: [{source: cctv, id: cctv12}, {source: zsdc, id: CCTV12}]
+  - id: CCTV13
+    name: CCTV-13 新闻
+    feeds: [{source: cctv, id: cctv13}, {source: zsdc, id: CCTV13}]
+  - id: CCTV14
+    name: CCTV-14 少儿
+    feeds: [{source: cctv, id: cctvchild}, {source: zsdc, id: CCTV14}]
+  - id: CCTV15
+    name: CCTV-15 音乐
+    feeds: [{source: cctv, id: cctv15}, {source: zsdc, id: CCTV15}]
+  - id: CCTV16
+    name: CCTV-16 奥林匹克
+    feeds: [{source: cctv, id: cctv16}, {source: zsdc, id: CCTV16}]
+  - id: CCTV17
+    name: CCTV-17 农业农村
+    feeds: [{source: cctv, id: cctv17}, {source: zsdc, id: CCTV17}]
+
+  # 卫视优先使用 XMLTV。海南、陕西未核实到可用的央视网别名。
+  - id: 北京卫视
+    name: 北京卫视
+    feeds: [{source: zsdc, id: 北京卫视}, {source: cctv, id: btv1}]
+  - id: 天津卫视
+    name: 天津卫视
+    feeds: [{source: zsdc, id: 天津卫视}, {source: cctv, id: tianjin}]
+  - id: 河北卫视
+    name: 河北卫视
+    feeds: [{source: zsdc, id: 河北卫视}, {source: cctv, id: hebei}]
+  - id: 山西卫视
+    name: 山西卫视
+    feeds: [{source: zsdc, id: 山西卫视}, {source: cctv, id: shan1xi}]
+  - id: 内蒙古卫视
+    name: 内蒙古卫视
+    feeds: [{source: zsdc, id: 内蒙古卫视}, {source: cctv, id: neimenggu}]
+  - id: 辽宁卫视
+    name: 辽宁卫视
+    feeds: [{source: zsdc, id: 辽宁卫视}, {source: cctv, id: liaoning}]
+  - id: 吉林卫视
+    name: 吉林卫视
+    feeds: [{source: zsdc, id: 吉林卫视}, {source: cctv, id: jilin}]
+  - id: 黑龙江卫视
+    name: 黑龙江卫视
+    feeds: [{source: zsdc, id: 黑龙江卫视}, {source: cctv, id: heilongjiang}]
+  - id: 东方卫视
+    name: 东方卫视
+    feeds: [{source: zsdc, id: 东方卫视}, {source: cctv, id: dongfang}]
+  - id: 江苏卫视
+    name: 江苏卫视
+    feeds: [{source: zsdc, id: 江苏卫视}, {source: cctv, id: jiangsu}]
+  - id: 浙江卫视
+    name: 浙江卫视
+    feeds: [{source: zsdc, id: 浙江卫视}, {source: cctv, id: zhejiang}]
+  - id: 安徽卫视
+    name: 安徽卫视
+    feeds: [{source: zsdc, id: 安徽卫视}, {source: cctv, id: anhui}]
+  - id: 东南卫视
+    name: 东南卫视
+    feeds: [{source: zsdc, id: 东南卫视}, {source: cctv, id: dongnan}]
+  - id: 江西卫视
+    name: 江西卫视
+    feeds: [{source: zsdc, id: 江西卫视}, {source: cctv, id: jiangxi}]
+  - id: 山东卫视
+    name: 山东卫视
+    feeds: [{source: zsdc, id: 山东卫视}, {source: cctv, id: shandong}]
+  - id: 河南卫视
+    name: 河南卫视
+    feeds: [{source: zsdc, id: 河南卫视}, {source: cctv, id: henan}]
+  - id: 湖北卫视
+    name: 湖北卫视
+    feeds: [{source: zsdc, id: 湖北卫视}, {source: cctv, id: hubei}]
+  - id: 湖南卫视
+    name: 湖南卫视
+    feeds: [{source: zsdc, id: 湖南卫视}, {source: cctv, id: hunan}]
+  - id: 广东卫视
+    name: 广东卫视
+    feeds: [{source: zsdc, id: 广东卫视}, {source: cctv, id: guangdong}]
+  - id: 深圳卫视
+    name: 深圳卫视
+    feeds: [{source: zsdc, id: 深圳卫视}, {source: cctv, id: shenzhen}]
+  - id: 广西卫视
+    name: 广西卫视
+    feeds: [{source: zsdc, id: 广西卫视}, {source: cctv, id: guangxi}]
+  - id: 海南卫视
+    name: 海南卫视
+    feeds: [{source: zsdc, id: 海南卫视}]
+  - id: 重庆卫视
+    name: 重庆卫视
+    feeds: [{source: zsdc, id: 重庆卫视}, {source: cctv, id: chongqing}]
+  - id: 四川卫视
+    name: 四川卫视
+    feeds: [{source: zsdc, id: 四川卫视}, {source: cctv, id: sichuan}]
+  - id: 贵州卫视
+    name: 贵州卫视
+    feeds: [{source: zsdc, id: 贵州卫视}, {source: cctv, id: guizhou}]
+  - id: 云南卫视
+    name: 云南卫视
+    feeds: [{source: zsdc, id: 云南卫视}, {source: cctv, id: yunnan}]
+  - id: 西藏卫视
+    name: 西藏卫视
+    feeds: [{source: zsdc, id: 西藏卫视}, {source: cctv, id: xizang}]
+  - id: 陕西卫视
+    name: 陕西卫视
+    feeds: [{source: zsdc, id: 陕西卫视}]
+  - id: 甘肃卫视
+    name: 甘肃卫视
+    feeds: [{source: zsdc, id: 甘肃卫视}, {source: cctv, id: gansu}]
+  - id: 青海卫视
+    name: 青海卫视
+    feeds: [{source: zsdc, id: 青海卫视}, {source: cctv, id: qinghai}]
+  - id: 宁夏卫视
+    name: 宁夏卫视
+    feeds: [{source: zsdc, id: 宁夏卫视}, {source: cctv, id: ningxia}]
+  - id: 新疆卫视
+    name: 新疆卫视
+    feeds: [{source: zsdc, id: 新疆卫视}, {source: cctv, id: xinjiang}]
+
+  # 其他频道目前只使用 XMLTV。
+  - id: CETV1
+    name: 中国教育电视台一套
+    feeds: [{source: zsdc, id: CETV1}]
+  - id: CGTN英语
+    name: CGTN 英语
+    feeds: [{source: zsdc, id: CGTN英语}]

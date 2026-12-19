@@ -1,0 +1,148 @@
+// Package store keeps one atomic schedule per channel and broadcast day.
+package store
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"time"
+
+	"epg-go/internal/model"
+
+	_ "modernc.org/sqlite"
+)
+
+type Store struct {
+	db *sql.DB
+}
+
+func Open(path string) (*Store, error) {
+	db, err := sql.Open("sqlite", path)
+	if err != nil {
+		return nil, err
+	}
+	// Keep connection-local settings stable, including for in-memory tests.
+	db.SetMaxOpenConns(1)
+	_, err = db.Exec(`
+		PRAGMA busy_timeout=5000;
+		PRAGMA journal_mode=WAL;
+		CREATE TABLE IF NOT EXISTS schedules (
+			day INTEGER NOT NULL,
+			channel TEXT NOT NULL,
+			source TEXT NOT NULL,
+			coverage INTEGER NOT NULL CHECK(coverage BETWEEN 1 AND 86400),
+			updated INTEGER NOT NULL,
+			programmes TEXT NOT NULL,
+			PRIMARY KEY(day, channel)
+		) WITHOUT ROWID;`)
+	if err != nil {
+		db.Close()
+		return nil, err
+	}
+	return &Store{db}, nil
+}
+
+func (s *Store) Close() error { return s.db.Close() }
+
+// Save also enforces retention when all sources fail. Missing keys never
+// delete a day. Only real, normalized listings are supplied by the collector.
+func (s *Store) Save(ctx context.Context, now time.Time, g model.Guide, priority model.Priority) error {
+	today := model.Midnight(now)
+	from, until := today.AddDate(0, 0, -model.History), today.AddDate(0, 0, model.Future+1)
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if _, err := tx.ExecContext(ctx, "DELETE FROM schedules WHERE day < ?", from.Unix()); err != nil {
+		return err
+	}
+
+	prev, err := tx.PrepareContext(ctx, "SELECT source, coverage FROM schedules WHERE day=? AND channel=?")
+	if err != nil {
+		return err
+	}
+	defer prev.Close()
+	put, err := tx.PrepareContext(ctx, "INSERT OR REPLACE INTO schedules(day,channel,source,coverage,updated,programmes) VALUES(?,?,?,?,?,?)")
+	if err != nil {
+		return err
+	}
+	defer put.Close()
+
+	for k, d := range g {
+		if k.Date.Before(from) || !k.Date.Before(until) || len(d.Programmes) == 0 {
+			continue
+		}
+		coverage := d.Coverage()
+		var source string
+		var seconds int64
+		err := prev.QueryRowContext(ctx, k.Date.Unix(), k.Channel).Scan(&source, &seconds)
+		if err == nil {
+			if !model.Prefer(coverage, priority(k.Channel, d.Source), time.Duration(seconds)*time.Second, priority(k.Channel, source)) {
+				continue
+			}
+		} else if !errors.Is(err, sql.ErrNoRows) {
+			return err
+		}
+		data, err := json.Marshal(d.Programmes)
+		if err != nil {
+			return err
+		}
+		if _, err := put.ExecContext(ctx, k.Date.Unix(), k.Channel, d.Source, int64(coverage/time.Second), now.Unix(), string(data)); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
+// Read returns a consistent snapshot and the most recent successful update
+// within the requested date range.
+func (s *Store) Read(ctx context.Context, from, until time.Time) (model.Guide, time.Time, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT day,channel,source,updated,programmes FROM schedules
+		WHERE day>=? AND day<?`, from.Unix(), until.Unix())
+	if err != nil {
+		return nil, time.Time{}, err
+	}
+	defer rows.Close()
+	g := make(model.Guide)
+	var last time.Time
+	for rows.Next() {
+		var k model.Key
+		var d model.Day
+		var date, updated int64
+		var data []byte
+		if err := rows.Scan(&date, &k.Channel, &d.Source, &updated, &data); err != nil {
+			return nil, time.Time{}, err
+		}
+		k.Date = time.Unix(date, 0).In(model.Zone)
+		if err := json.Unmarshal(data, &d.Programmes); err != nil {
+			return nil, time.Time{}, err
+		}
+		g[k] = d
+		if t := time.Unix(updated, 0).In(model.Zone); t.After(last) {
+			last = t
+		}
+	}
+	return g, last, rows.Err()
+}
+
+// Dates reports which historical days are present without decoding schedules.
+func (s *Store) Dates(ctx context.Context, from, until time.Time) (map[model.Key]bool, error) {
+	rows, err := s.db.QueryContext(ctx, "SELECT day,channel FROM schedules WHERE day>=? AND day<?", from.Unix(), until.Unix())
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	keys := make(map[model.Key]bool)
+	for rows.Next() {
+		var day int64
+		var id string
+		if err := rows.Scan(&day, &id); err != nil {
+			return nil, err
+		}
+		keys[model.Key{Date: time.Unix(day, 0).In(model.Zone), Channel: id}] = true
+	}
+	return keys, rows.Err()
+}
