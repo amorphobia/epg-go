@@ -24,9 +24,19 @@ type Source struct {
 }
 
 type Channel struct {
-	ID    string
-	Name  string
-	Feeds []Feed
+	ID       string
+	Name     string
+	Group    string
+	Schedule string
+	Feeds    []Feed
+}
+
+// ScheduleID identifies the stored listings, even for a simulcast with its own ID.
+func (ch Channel) ScheduleID() string {
+	if ch.Schedule != "" {
+		return ch.Schedule
+	}
+	return ch.ID
 }
 
 // Feeds are ordered from most to least preferred for each channel.
@@ -59,13 +69,19 @@ func Parse(data []byte) (*Config, error) {
 			return nil, fmt.Errorf("unknown type %q for source %q", src.Type, name)
 		}
 	}
-	ids := make(map[string]bool)
+	channels := make(map[string]Channel)
 	used := make(map[Feed]string)
 	for _, ch := range cfg.Channels {
-		if !valid(ch.ID) || !valid(ch.Name) || ids[ch.ID] {
+		if _, exists := channels[ch.ID]; !valid(ch.ID) || !valid(ch.Name) || exists {
 			return nil, fmt.Errorf("invalid or duplicate channel %q (%s)", ch.ID, ch.Name)
 		}
-		ids[ch.ID] = true
+		if ch.Group != "" && !valid(ch.Group) {
+			return nil, fmt.Errorf("%s: invalid group %q", ch.ID, ch.Group)
+		}
+		if ch.Schedule != "" && ch.Feeds != nil {
+			return nil, fmt.Errorf("%s: schedule and feeds cannot be used together", ch.ID)
+		}
+		channels[ch.ID] = ch
 		seen := make(map[string]bool)
 		for _, feed := range ch.Feeds {
 			src, ok := cfg.Sources[feed.Source]
@@ -79,6 +95,15 @@ func Parse(data []byte) (*Config, error) {
 				return nil, fmt.Errorf("%s and %s both use %s / %s", ch.ID, other, feed.Source, feed.ID)
 			}
 			seen[feed.Source], used[feed] = true, ch.ID
+		}
+	}
+	// Resolve after indexing so a simulcast can precede its original channel.
+	for _, ch := range cfg.Channels {
+		if ch.Schedule == "" {
+			continue
+		}
+		if target, ok := channels[ch.Schedule]; !ok || target.Schedule != "" {
+			return nil, fmt.Errorf("%s: schedule %q must reference a channel without a schedule alias", ch.ID, ch.Schedule)
 		}
 	}
 	return &cfg, nil

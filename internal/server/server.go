@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -37,25 +38,77 @@ func (h *handler) routes() http.Handler {
 	return mux
 }
 
+func (h *handler) selectChannels(w http.ResponseWriter, query url.Values, id string) []config.Channel {
+	if len(query["group"]) > 1 {
+		http.Error(w, "请只指定一个频道分组 group", http.StatusBadRequest)
+		return nil
+	}
+	group := query.Get("group")
+	if group == "" && id == "" {
+		return h.channels
+	}
+	var selected []config.Channel
+	for _, ch := range h.channels {
+		if (group == "" || group == ch.Group) && (id == "" || id == ch.ID) {
+			selected = append(selected, ch)
+		}
+	}
+	if len(selected) == 0 {
+		message := "未知频道分组"
+		if id != "" {
+			message = "未知频道 ID"
+		}
+		http.Error(w, message, http.StatusNotFound)
+	}
+	return selected
+}
+
+// Filter public channels before resolving their shared schedules. A simulcast
+// can refer to a channel outside the requested group.
+func scheduleIDs(channels []config.Channel) []string {
+	seen := make(map[string]bool)
+	var ids []string
+	for _, ch := range channels {
+		id := ch.ScheduleID()
+		if !seen[id] {
+			ids = append(ids, id)
+			seen[id] = true
+		}
+	}
+	return ids
+}
+
 func (h *handler) coverage(w http.ResponseWriter, r *http.Request) {
+	query := r.URL.Query()
+	channels := h.selectChannels(w, query, "")
+	if len(channels) == 0 {
+		return
+	}
 	from := model.Midnight(h.now()).AddDate(0, 0, -model.PastShown)
-	g, last, err := h.db.Read(r.Context(), from, from.AddDate(0, 0, model.DaysShown))
+	g, last, err := h.db.Coverage(r.Context(), from, from.AddDate(0, 0, model.DaysShown), scheduleIDs(channels)...)
 	if err != nil {
 		readError(w, err)
 		return
 	}
-	var page dashboard.Page
+	page := dashboard.Page{SelectedGroup: query.Get("group")}
+	seen := make(map[string]bool)
+	for _, ch := range h.channels {
+		if ch.Group != "" && !seen[ch.Group] {
+			page.Groups = append(page.Groups, ch.Group)
+			seen[ch.Group] = true
+		}
+	}
 	if !last.IsZero() {
 		page.Updated = last.Format("2006-01-02 15:04:05 MST")
 	}
 	for i := range model.DaysShown {
 		page.Days = append(page.Days, from.AddDate(0, 0, i).Format(time.DateOnly))
 	}
-	for _, ch := range h.channels {
+	for _, ch := range channels {
 		row := dashboard.Row{ID: ch.ID, Name: ch.Name}
 		for i := range model.DaysShown {
-			d := g[model.Key{Channel: ch.ID, Date: from.AddDate(0, 0, i)}]
-			row.Cells = append(row.Cells, dashboard.Cell{Source: d.Source, Minutes: int(d.Coverage() / time.Minute), Count: len(d.Programmes)})
+			d := g[model.Key{Channel: ch.ScheduleID(), Date: from.AddDate(0, 0, i)}]
+			row.Cells = append(row.Cells, dashboard.Cell{Source: d.Source, Minutes: d.Minutes, Count: d.Count})
 		}
 		page.Rows = append(page.Rows, row)
 	}
@@ -103,21 +156,11 @@ func (h *handler) export(w http.ResponseWriter, r *http.Request) {
 		}
 		from, n = d, 1
 	}
-	channels := h.channels
-	if id != "" {
-		channels = nil
-		for _, ch := range h.channels {
-			if ch.ID == id {
-				channels = []config.Channel{ch}
-				break
-			}
-		}
-		if len(channels) == 0 {
-			http.Error(w, "未知频道 ID", http.StatusNotFound)
-			return
-		}
+	channels := h.selectChannels(w, query, id)
+	if len(channels) == 0 {
+		return
 	}
-	g, _, err := h.db.ReadChannel(r.Context(), from, from.AddDate(0, 0, n), id)
+	g, _, err := h.db.Read(r.Context(), from, from.AddDate(0, 0, n), scheduleIDs(channels)...)
 	if err != nil {
 		readError(w, err)
 		return

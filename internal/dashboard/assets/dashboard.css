@@ -45,6 +45,8 @@ nav a:hover, select:hover { border-color: var(--accent); color: var(--accent) }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
 .heading, .tools { justify-content: space-between; flex-wrap: wrap }
 .heading { margin: 28px 0 18px }
+#groups { margin-right: auto }
+#groups select { max-width: 45vw }
 h1 { margin: 0; font-size: 25px; font-weight: 680 }
 .updated, .legend, .note, th span, #total { color: var(--muted); font-size: 13px; font-weight: 400 }
 section { background: white; border: 1px solid var(--edge); border-radius: 12px }

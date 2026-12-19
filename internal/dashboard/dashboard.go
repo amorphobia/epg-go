@@ -13,9 +13,11 @@ import (
 
 // Page uses eight consecutive local calendar dates, from six days ago to tomorrow.
 type Page struct {
-	Updated string
-	Days    []string
-	Rows    []Row
+	Groups        []string
+	SelectedGroup string
+	Updated       string
+	Days          []string
+	Rows          []Row
 }
 
 type Row struct {

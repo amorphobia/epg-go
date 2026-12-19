@@ -29,16 +29,25 @@
         节目时间轴
       </button>
     </div>
-    <a href="/epg.xml" download>{{template "download"}}XMLTV</a>
-    <a href="/epg.xml.gz" download>{{template "download"}}GZIP</a>
-    <a href="/epg.json" download>{{template "download"}}JSON</a>
+    <a href="/epg.xml{{if .SelectedGroup}}?group={{.SelectedGroup}}{{end}}" download>{{template "download"}}XMLTV</a>
+    <a href="/epg.xml.gz{{if .SelectedGroup}}?group={{.SelectedGroup}}{{end}}" download>{{template "download"}}GZIP</a>
+    <a href="/epg.json{{if .SelectedGroup}}?group={{.SelectedGroup}}{{end}}" download>{{template "download"}}JSON</a>
   </nav>
 </header>
 <main>
   <div class="heading">
     <h1>节目单覆盖率</h1>
+    {{if .Groups}}
+    <form action="/" method="get" id="groups">
+      <select name="group" aria-label="频道分组" autocomplete="off">
+        <option value="">全部分组</option>
+        {{range .Groups}}<option value="{{.}}"{{if eq . $.SelectedGroup}} selected{{end}}>{{.}}</option>{{end}}
+      </select>
+      <noscript><button>切换</button></noscript>
+    </form>
+    {{end}}
     <span class="updated">{{if .Updated}}更新于 {{.Updated}}{{else}}等待首次采集{{end}}</span>
-    <a id="refresh" href="/" hidden>节目单已更新，刷新八天覆盖率</a>
+    <a id="refresh" href="/{{if .SelectedGroup}}?group={{.SelectedGroup}}{{end}}" hidden>节目单已更新，刷新八天覆盖率</a>
   </div>
   <div id="coverage">
     <section aria-label="八天节目单覆盖率">

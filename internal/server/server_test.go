@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -17,7 +18,7 @@ import (
 	"epg-go/internal/store"
 )
 
-func fixture(t *testing.T) http.Handler {
+func fixture(t *testing.T, extra ...config.Channel) http.Handler {
 	t.Helper()
 	now := time.Date(2026, 12, 31, 17, 0, 0, 0, time.UTC)
 	today := model.Midnight(now)
@@ -27,6 +28,7 @@ func fixture(t *testing.T) http.Handler {
 	}
 	t.Cleanup(func() { db.Close() })
 	cfg := &config.Config{Channels: []config.Channel{{ID: "tv+", Name: "科教 & 体育"}, {ID: "none", Name: "空白台"}}}
+	cfg.Channels = append(cfg.Channels, extra...)
 	g := make(model.Guide)
 	g.Add("本地<1>", map[string][]model.Programme{"tv+": {{
 		Title: "节目 <&>", Description: "描述 & 说明", Start: today, Stop: today.Add(12 * time.Hour),
@@ -35,6 +37,84 @@ func fixture(t *testing.T) http.Handler {
 		t.Fatal(err)
 	}
 	return (&handler{cfg.Channels, db, func() time.Time { return now }}).routes()
+}
+
+func TestSimulcastAndGroup(t *testing.T) {
+	h := fixture(t,
+		config.Channel{ID: "tv4k", Name: "科教超高清", Group: "上海IPTV", Schedule: "tv+"},
+		config.Channel{ID: "other", Name: "其他频道", Group: "上海"},
+		config.Channel{ID: "tv8k", Name: "科教8K", Group: "上海IPTV", Schedule: "tv+"},
+	)
+	xmlExport := request(h, "/epg/20270101.xml?group=上海IPTV")
+	var tv struct {
+		Channels   []channel      `xml:"channel"`
+		Programmes []xmlProgramme `xml:"programme"`
+	}
+	if err := xml.Unmarshal(xmlExport.Body.Bytes(), &tv); err != nil {
+		t.Fatal(err)
+	}
+	if len(tv.Channels) != 2 || len(tv.Programmes) != 2 || tv.Channels[0].Name != "科教超高清" {
+		t.Fatalf("unexpected group XMLTV: %+v", tv)
+	}
+	for i, id := range []string{"tv4k", "tv8k"} {
+		if tv.Channels[i].ID != id || tv.Programmes[i].Channel != id || tv.Programmes[i].Title != "节目 <&>" {
+			t.Fatalf("wrong simulcast in XMLTV: %+v", tv)
+		}
+	}
+	compressed := request(h, "/epg.xml.gz?date=2027-01-01&group=上海IPTV")
+	z, err := gzip.NewReader(compressed.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer z.Close()
+	if got, err := io.ReadAll(z); err != nil || !bytes.Equal(got, xmlExport.Body.Bytes()) {
+		t.Fatalf("group gzip does not match daily XMLTV: %v", err)
+	}
+	for _, path := range []string{
+		"/epg.json?date=2027-01-01&group=上海IPTV&channel=tv4k",
+		"/api/epg?ch=tv4k&date=20270101",
+		"/api/epg?ch=tv4k&date=20270101&group=上海IPTV",
+	} {
+		var doc guide
+		if err := json.Unmarshal(request(h, path).Body.Bytes(), &doc); err != nil {
+			t.Fatal(err)
+		}
+		if len(doc.Channels) != 1 || doc.Channels[0].ID != "tv4k" || doc.Channels[0].Name != "科教超高清" || len(doc.Channels[0].Days) != 1 {
+			t.Fatalf("%s lost alias identity: %+v", path, doc)
+		}
+		d := doc.Channels[0].Days[0]
+		if d.Placeholder || d.Source != "本地<1>" || len(d.Programmes) != 1 || d.Programmes[0].Title != "节目 <&>" {
+			t.Fatalf("%s lost original schedule: %+v", path, d)
+		}
+	}
+	page := request(h, "/?group=上海IPTV").Body.String()
+	if strings.Count(page, ">50%</button>") != 2 || !strings.Contains(page, "科教超高清") ||
+		strings.Contains(page, "空白台") || strings.Contains(page, "其他频道") || strings.Contains(page, "科教 &amp; 体育") {
+		t.Fatal("group dashboard does not show just the two simulcasts with 50% coverage")
+	}
+	first := strings.Index(page, `<option value="上海IPTV" selected`)
+	if first < 0 || first >= strings.Index(page, `<option value="上海"`) || strings.Count(page, `<option value="上海IPTV"`) != 1 {
+		t.Fatal("dashboard should list each group once in configuration order and select the requested group")
+	}
+	for _, path := range []string{"/epg.xml", "/epg.xml.gz", "/epg.json"} {
+		_, rest, _ := strings.Cut(page, `href="`+path+"?group=")
+		encoded, _, _ := strings.Cut(rest, `"`)
+		if group, err := url.QueryUnescape(encoded); err != nil || group != "上海IPTV" {
+			t.Errorf("group selection missing from %s download", path)
+		}
+	}
+	if all := request(h, "/").Body.String(); strings.Count(all, ">50%</button>") != 3 || !strings.Contains(all, "空白台") {
+		t.Fatal("unfiltered dashboard must retain original, simulcasts and ungrouped channels")
+	}
+	for path, status := range map[string]int{
+		"/?group=未知": 404, "/epg.xml?group=上海IP": 404, "/epg.json?group=上海&channel=tv4k": 404,
+		"/api/epg?group=上海IPTV&ch=tv%2B&date=20270101": 404,
+		"/?group=上海&group=上海IPTV":                      400, "/epg.xml.gz?group=上海&group=上海IPTV": 400,
+	} {
+		if w := request(h, path); w.Code != status {
+			t.Errorf("%s: got %d want %d", path, w.Code, status)
+		}
+	}
 }
 
 func request(h http.Handler, path string) *httptest.ResponseRecorder {

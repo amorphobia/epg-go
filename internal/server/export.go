@@ -32,7 +32,7 @@ func makeGuide(g model.Guide, channels []config.Channel, from time.Time, n int) 
 		c := channel{ID: ch.ID, Name: ch.Name}
 		for i := range n {
 			date := from.AddDate(0, 0, i)
-			d := g[model.Key{Channel: ch.ID, Date: date}]
+			d := g[model.Key{Channel: ch.ScheduleID(), Date: date}]
 			item := day{Date: date.Format(time.DateOnly), Source: d.Source, Programmes: d.Programmes}
 			if len(d.Programmes) == 0 {
 				item.Placeholder = true

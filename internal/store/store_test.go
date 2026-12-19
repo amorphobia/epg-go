@@ -76,12 +76,50 @@ func TestReadChannel(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	g, updated, err := db.ReadChannel(ctx, today, tomorrow, "湖南卫视")
+	g, updated, err := db.Read(ctx, today, tomorrow, "湖南卫视")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(g) != 1 || len(g[model.Key{Channel: "湖南卫视", Date: today}].Programmes) != 1 || !updated.Equal(today) {
 		t.Fatalf("single channel snapshot included other data: %v, %v", g, updated)
+	}
+}
+
+func TestCoverageAndFilteredRead(t *testing.T) {
+	db, err := Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	ctx := t.Context()
+	today := model.Midnight(time.Now())
+	tomorrow := today.AddDate(0, 0, 1)
+	key := model.Key{Channel: "频道'1", Date: today}
+	second := model.Key{Channel: "频道2", Date: today}
+	d := model.Day{Source: "real", Programmes: []model.Programme{
+		{Title: "早间", Start: today, Stop: today.Add(time.Minute)},
+		{Title: "午间", Start: today.Add(time.Hour), Stop: today.Add(time.Hour + 59*time.Second)},
+	}}
+	g := model.Guide{key: d, second: d}
+	if err := db.Save(ctx, today, g, func(string, string) int { return 0 }); err != nil {
+		t.Fatal(err)
+	}
+	// Neither an unselected channel nor the next day should be decoded or counted.
+	for _, excluded := range []model.Key{{Channel: "skip", Date: today}, {Channel: key.Channel, Date: tomorrow}} {
+		if _, err := db.db.ExecContext(ctx, "INSERT INTO schedules VALUES(?,?, 'excluded', 60, ?, 'invalid')",
+			excluded.Date.Unix(), excluded.Channel, tomorrow.Unix()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ids := []string{key.Channel, second.Channel}
+	summary, updated, err := db.Coverage(ctx, today, tomorrow, ids...)
+	want := Summary{Source: "real", Minutes: 1, Count: 2}
+	if err != nil || len(summary) != 2 || summary[key] != want || summary[second] != want || !updated.Equal(today) {
+		t.Fatalf("unexpected coverage: %v, %v, %v", summary, updated, err)
+	}
+	guide, updated, err := db.Read(ctx, today, tomorrow, ids...)
+	if err != nil || len(guide) != 2 || len(guide[key].Programmes) != 2 || !updated.Equal(today) {
+		t.Fatalf("unexpected filtered snapshot: %v, %v, %v", guide, updated, err)
 	}
 }
 

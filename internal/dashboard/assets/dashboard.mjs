@@ -15,6 +15,19 @@ const retry = document.querySelector('#retry')
 const schedule = document.querySelector('#schedule')
 const views = document.querySelector('.views')
 const today = day.value
+const group = document.querySelector('#groups select')
+const selectedGroup = group?.value
+
+group?.addEventListener('change', () => {
+  const url = new URL(location.href)
+  if (group.value) url.searchParams.set('group', group.value)
+  else url.searchParams.delete('group')
+  location.assign(url)
+})
+// A cached page can restore the last input value from before navigation.
+window.addEventListener('pageshow', () => {
+  if (group) group.value = selectedGroup
+})
 
 function filter() {
   const text = search.value.trim().toLowerCase()
@@ -90,7 +103,9 @@ async function loadDay() {
   request.querySelector('span').textContent = '正在读取节目单…'
   const timer = setTimeout(() => controller.abort(), 15000)
   try {
-    const response = await fetch('/epg.json?date=' + date, {signal: controller.signal, cache: 'no-store'})
+    const params = new URLSearchParams({date})
+    if (selectedGroup) params.set('group', selectedGroup)
+    const response = await fetch('/epg.json?' + params, {signal: controller.signal, cache: 'no-store'})
     if (!response.ok) throw new Error('HTTP ' + response.status)
     const data = await response.json()
     if (controller !== pending) return
