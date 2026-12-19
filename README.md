@@ -4,17 +4,19 @@
 
 ## 快速启动
 
-在 Windows PowerShell 中进入仓库目录，使用下方构建命令生成程序后运行
+从 [GitHub Releases](https://github.com/amorphobia/epg-go/releases) 下载对应平台的可执行文件，或按[构建与验证](#构建与验证)自行编译。需要跟随 `master` 更新时，可选择 [latest 预发布版](https://github.com/amorphobia/epg-go/releases/tag/latest)。
+
+Windows 用户可把下载的程序放入 `bin` 目录，在上一级目录用 PowerShell 运行
 
 ```powershell
-.\bin\epg-go-windows-amd64-v2.exe
+.\bin\epg-go-windows-amd64.exe
 ```
 
 在 Linux 上可以复制对应架构的可执行文件，赋予执行权限后启动
 
 ```sh
-chmod +x ./epg-go-linux-amd64-v2
-./epg-go-linux-amd64-v2
+chmod +x ./epg-go-linux-amd64
+./epg-go-linux-amd64
 ```
 
 打开 [覆盖率页面](http://127.0.0.1:8899/)。服务先开始监听，随后在后台采集。空库第一次启动时，页面可能短暂显示无数据。IPTV 播放器的 EPG 地址可填 `http://服务器地址:8899/epg.xml.gz`，播放列表的 `tvg-id` 填 [channels.yaml](channels.yaml) 中的外层 `id`。
@@ -51,13 +53,13 @@ chmod +x ./epg-go-linux-amd64-v2
 $env:HTTP_PROXY = "http://127.0.0.1:7890"
 $env:HTTPS_PROXY = "http://127.0.0.1:7890"
 $env:NO_PROXY = "localhost,127.0.0.1,.example.org"
-.\bin\epg-go-windows-amd64-v2.exe
+.\bin\epg-go-windows-amd64.exe
 ```
 
 Linux 可为单次采集指定代理。
 
 ```sh
-HTTP_PROXY=http://127.0.0.1:7890 HTTPS_PROXY=http://127.0.0.1:7890 ./epg-go-linux-amd64-v2 --once
+HTTP_PROXY=http://127.0.0.1:7890 HTTPS_PROXY=http://127.0.0.1:7890 ./epg-go-linux-amd64 --once
 ```
 
 `NO_PROXY` 接受逗号分隔的主机名、域名或 IP，匹配时直连。localhost 和回环地址默认直连。未设置对应代理时也会直连。修改环境变量后重启服务。代理只用于访问上游，不改变本机 HTTP 监听地址。
@@ -128,11 +130,11 @@ JSON 结构示例，示意只有一段真实节目的日期
 2. 省略该参数时，读取**可执行文件同目录**的 `channels.yaml`。文件存在但不可读或校验失败时也会报错退出。
 3. 同目录没有 `channels.yaml` 时，使用构建时内置的默认配置。
 
-例如，从仓库根目录运行 `.\bin\epg-go-windows-amd64-v2.exe` 会自动查找 `.\bin\channels.yaml`。若原来把配置放在工作目录，请将它移到可执行文件旁，或显式指定 `--config .\channels.yaml`。修改配置后需重启。不要把私有 URL 写入准备分发的内置文件。
+例如，从仓库根目录运行 `.\bin\epg-go-windows-amd64.exe` 会自动查找 `.\bin\channels.yaml`。若原来把配置放在工作目录，请将它移到可执行文件旁，或显式指定 `--config .\channels.yaml`。修改配置后需重启。不要把私有 URL 写入准备分发的内置文件。
 
 ```powershell
-.\bin\epg-go-windows-amd64-v2.exe --print-config | Set-Content -Encoding utf8 channels.local.yaml
-.\bin\epg-go-windows-amd64-v2.exe --config channels.local.yaml
+.\bin\epg-go-windows-amd64.exe --print-config | Set-Content -Encoding utf8 channels.local.yaml
+.\bin\epg-go-windows-amd64.exe --config channels.local.yaml
 ```
 
 升级时保留了原有 52 个频道的 ID 和来源顺序，原 SQLite 库可继续使用。上海清单的 `CGTN` 复用 `CGTN英语` 的历史。使用自定义配置时，可用 `--print-config` 将新版内置配置导出到新文件，再合并自己的设置。以下为配置片段。
@@ -186,7 +188,7 @@ channels:
 ### 查看空间和采集状态
 
 ```powershell
-.\bin\epg-go-windows-amd64-v2.exe --db-stats --db .\epg.db
+.\bin\epg-go-windows-amd64.exe --db-stats --db .\epg.db
 ```
 
 - **主库文件大小、WAL 文件大小** 是磁盘上的文件长度。逻辑页面空间等于总页数乘以页面大小，包含尚未从 WAL 写回主库的变更，因此可能与主库文件大小不同。
@@ -210,8 +212,8 @@ channels:
 建议先停止服务并备份数据库，确认有充足的临时磁盘空间。[SQLite VACUUM](https://www.sqlite.org/lang_vacuum.html) 会重建库，最多可能需要相当于原库大小两倍的额外可用空间。整理期间会产生集中读写，适合在空闲时手动执行。
 
 ```powershell
-.\bin\epg-go-windows-amd64-v2.exe --vacuum --db .\epg.db
-.\bin\epg-go-windows-amd64-v2.exe --db-stats --db .\epg.db
+.\bin\epg-go-windows-amd64.exe --vacuum --db .\epg.db
+.\bin\epg-go-windows-amd64.exe --db-stats --db .\epg.db
 ```
 
 整理会保留已有节目，完成后回收模式应为 `INCREMENTAL`。命令本身不会按日期删除记录。自动回收只分批处理空闲页，不会自动执行完整整理。
@@ -228,11 +230,40 @@ go vet ./...
 .\scripts\build.ps1
 ```
 
-[构建脚本](scripts/build.ps1) 默认输出 `bin/` 下的 Windows amd64 v2、Linux amd64 v2 和 Linux arm64，支持用 `-Targets 'windows/amd64'` 选定目标。amd64 使用 `GOAMD64=v2`，更老的仅支持 v1 的处理器需要另行编译。也可以直接用 Go 工具链交叉构建
+[构建脚本](scripts/build.ps1) 默认在 `bin/` 下生成三个可执行文件。
+
+| 平台 | 文件名 |
+| --- | --- |
+| Windows amd64 | `epg-go-windows-amd64.exe` |
+| Linux amd64 | `epg-go-linux-amd64` |
+| Linux arm64 | `epg-go-linux-arm64` |
+
+可用 `-Targets 'windows/amd64'` 选定目标。amd64 仍使用 `GOAMD64=v2`，仅支持 v1 的处理器需要另行编译。也可以直接用 Go 工具链交叉构建。
 
 ```sh
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 GOAMD64=v2 go build -trimpath -ldflags="-s -w" -o epg-go.exe .
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v2 go build -trimpath -ldflags="-s -w" -o epg-go .
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 GOAMD64=v2 go build -trimpath -ldflags="-s -w" -o bin/epg-go-windows-amd64.exe .
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v2 go build -trimpath -ldflags="-s -w" -o bin/epg-go-linux-amd64 .
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o bin/epg-go-linux-arm64 .
 ```
 
 单元测试仅使用本地样本、临时 SQLite 和回环 HTTP，不请求真实上游。可额外用 Node.js 运行 `node --test internal/dashboard/schedule.test.mjs` 验证时区、节目缺口和覆盖率，构建与部署不依赖 Node.js。要检查来源可用性，可对独立库先运行 `--once --db check.db`，再运行 `--offline --db check.db` 检查页面和导出。开发约定见 [AGENTS.md](AGENTS.md)，实施阶段见 [PLAN.md](PLAN.md)。
+
+## GitHub Actions 自动发布
+
+[发布工作流](.github/workflows/release.yml) 先运行 Go 测试、`go vet` 和时间轴测试，再调用 `scripts/build.ps1`。三个平台均构建成功且 SHA-256 校验通过后，发布可执行文件和 `SHA256SUMS`。
+
+| 推送目标 | 发布行为 |
+| --- | --- |
+| `master` 分支 | 将固定标签 `latest` 指向构建的提交，更新同名预发布版和附件。重跑落后的构建不会回退标签 |
+| `v主版本.次版本.修订号`，例如 `v0.1.0` | 使用该标签创建独立的正式 Release，自动生成发布说明。重跑时保留已经发布的版本 |
+
+正式版标签的三段版本号均为数字。其他分支、其他标签和删除事件不会发布。准备好要发布的提交后，可按以下方式创建和推送一个新版本。
+
+```sh
+git tag -a v0.1.0 -m "v0.1.0"
+git push origin v0.1.0
+```
+
+固定下载地址使用 `releases/download/latest/文件名`，例如 [Windows amd64](https://github.com/amorphobia/epg-go/releases/download/latest/epg-go-windows-amd64.exe)、[Linux amd64](https://github.com/amorphobia/epg-go/releases/download/latest/epg-go-linux-amd64)、[Linux arm64](https://github.com/amorphobia/epg-go/releases/download/latest/epg-go-linux-arm64)。需要固定版本时，把路径中的 `latest` 换为已发布的版本号。
+
+工作流使用 GitHub 自带的 `GITHUB_TOKEN`，仅发布任务请求 `contents: write`。仓库规则需允许更新 `latest` 标签及其 Release 附件。若启用了不可变发布，滚动更新会受限。若上传中断，可在 Actions 中重跑该次发布任务。

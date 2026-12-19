@@ -16,7 +16,6 @@ try {
     foreach ($Target in $Targets) {
         $env:GOOS, $env:GOARCH = $Target.Split('/')
         $Name = "epg-go-$env:GOOS-$env:GOARCH"
-        if ($env:GOARCH -eq 'amd64') { $Name += '-v2' }
         if ($env:GOOS -eq 'windows') { $Name += '.exe' }
         $Output = Join-Path 'bin' $Name
         Write-Output "Building $Output"

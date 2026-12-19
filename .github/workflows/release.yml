@@ -1,0 +1,114 @@
+name: Build and release
+
+on:
+  push:
+    branches: [master]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Test and vet
+        run: |
+          go test ./...
+          go vet ./...
+          node --test internal/dashboard/schedule.test.mjs
+
+      - name: Build native executables
+        shell: pwsh
+        run: ./scripts/build.ps1
+
+      - name: Generate checksums
+        working-directory: bin
+        run: sha256sum epg-go-windows-amd64.exe epg-go-linux-amd64 epg-go-linux-arm64 > SHA256SUMS
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: binaries
+          path: |
+            bin/epg-go-windows-amd64.exe
+            bin/epg-go-linux-amd64
+            bin/epg-go-linux-arm64
+            bin/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    # Never interrupt an upload to the same release. Version tags run independently.
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: binaries
+          path: dist
+
+      - name: Publish release
+        shell: bash
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS
+          assets=(epg-go-windows-amd64.exe epg-go-linux-amd64 epg-go-linux-arm64 SHA256SUMS)
+
+          if [[ "$GITHUB_REF" == refs/heads/master ]]; then
+            tag=latest
+            refs="repos/$GH_REPO/git"
+            current=$(gh api "$refs/matching-refs/tags/latest" --jq '.[] | select(.ref == "refs/tags/latest") | .object.sha')
+            if [[ -z "$current" ]]; then
+              gh api --method POST "$refs/refs" -f ref=refs/tags/latest -f sha="$GITHUB_SHA" --silent
+            elif [[ "$current" != "$GITHUB_SHA" ]]; then
+              # Publish queued successes, but never roll back a newer build on rerun.
+              head=$(gh api "$refs/ref/heads/master" --jq '.object.sha')
+              if [[ "$head" != "$GITHUB_SHA" ]]; then
+                status=$(gh api "repos/$GH_REPO/compare/$current...$GITHUB_SHA" --jq '.status')
+                if [[ "$status" != ahead ]]; then
+                  echo "Skipping stale build $GITHUB_SHA"
+                  exit 0
+                fi
+              fi
+              gh api --method PATCH "$refs/refs/tags/latest" -f sha="$GITHUB_SHA" -F force=true --silent
+            fi
+            options=(--prerelease --latest=false --title latest --notes "master 分支构建，提交 $GITHUB_SHA")
+          else
+            tag=$GITHUB_REF_NAME
+            options=(--title "$tag" --generate-notes)
+          fi
+
+          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft); then
+            if [[ "$tag" == latest ]]; then
+              gh release upload "$tag" "${assets[@]}" --clobber
+              gh release edit "$tag" "${options[@]}" --draft=false
+            elif [[ "$draft" == true ]]; then
+              # Resume an interrupted release creation without replacing a published version.
+              gh release upload "$tag" "${assets[@]}" --clobber
+              gh release edit "$tag" --draft=false
+            else
+              echo "$tag is already published"
+            fi
+          else
+            gh release create "$tag" --verify-tag "${options[@]}" "${assets[@]}"
+          fi
