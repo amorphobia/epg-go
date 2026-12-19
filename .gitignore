@@ -1,0 +1,10 @@
+/bin/
+/data/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.exe
+/epg-go
+/coverage.out
+/channels.local.yaml
