@@ -9,6 +9,25 @@ import (
 	"epg-go/internal/model"
 )
 
+func TestShortOvernightFragmentStillNeedsBackfill(t *testing.T) {
+	db, err := Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	today := model.Midnight(time.Now())
+	date := today.AddDate(0, 0, -8)
+	key := model.Key{Channel: "tv", Date: date}
+	g := model.Guide{key: {Source: "a", Programmes: []model.Programme{{Start: date, Stop: date.Add(5 * time.Minute), Title: "尾声"}}}}
+	if err := db.Save(t.Context(), today, g, func(string, string) int { return 0 }); err != nil {
+		t.Fatal(err)
+	}
+	archived, err := db.Archived(t.Context(), date, today)
+	if err != nil || archived[key] {
+		t.Fatalf("fragment treated as complete: %v", err)
+	}
+}
+
 func TestHistoryRestartAndFailedRefresh(t *testing.T) {
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "guide.db")
@@ -48,7 +67,7 @@ func TestHistoryRestartAndFailedRefresh(t *testing.T) {
 	}
 	s = open()
 	defer s.Close()
-	dates, err := s.Dates(ctx, at(-31), at(9))
+	dates, err := s.Archived(ctx, at(-31), at(9))
 	if err != nil || len(dates) != 38 || !dates[key(-30)] || !dates[key(7)] {
 		t.Fatalf("dates = %d, %v", len(dates), err)
 	}
@@ -57,13 +76,14 @@ func TestHistoryRestartAndFailedRefresh(t *testing.T) {
 		key(0):  day(0, "不完整", "primary", time.Hour),
 		key(1):  day(1, "次选", "backup", 24*time.Hour),
 		key(2):  {},
+		key(3):  day(3, "缺尾档", "primary", 23*time.Hour),
 	})
 	save(at(1), nil)
 	got, last, err := s.Read(ctx, at(-31), at(9))
 	if err != nil || len(got) != 37 || !last.Equal(now.Add(time.Hour)) || len(got[key(-30)].Programmes) != 0 {
 		t.Fatalf("read %d, %v, %v", len(got), last, err)
 	}
-	for i, want := range map[int]string{-1: "修正", 0: "初稿", 1: "初稿", 2: "初稿"} {
+	for i, want := range map[int]string{-1: "修正", 0: "初稿", 1: "初稿", 2: "初稿", 3: "初稿"} {
 		if got[key(i)].Programmes[0].Title != want {
 			t.Errorf("unexpected replacement at %d", i)
 		}

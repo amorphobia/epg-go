@@ -128,9 +128,10 @@ func (s *Store) Read(ctx context.Context, from, until time.Time) (model.Guide, t
 	return g, last, rows.Err()
 }
 
-// Dates reports which historical days are present without decoding schedules.
-func (s *Store) Dates(ctx context.Context, from, until time.Time) (map[model.Key]bool, error) {
-	rows, err := s.db.QueryContext(ctx, "SELECT day,channel FROM schedules WHERE day>=? AND day<?", from.Unix(), until.Unix())
+// Archived reports days with enough history to skip another backfill. A short
+// fragment from a midnight split should not prevent a full-day lookup.
+func (s *Store) Archived(ctx context.Context, from, until time.Time) (map[model.Key]bool, error) {
+	rows, err := s.db.QueryContext(ctx, "SELECT day,channel FROM schedules WHERE day>=? AND day<? AND coverage>=?", from.Unix(), until.Unix(), 12*3600)
 	if err != nil {
 		return nil, err
 	}

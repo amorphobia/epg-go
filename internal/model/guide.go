@@ -48,8 +48,11 @@ type Priority func(channel, source string) int
 // should not displace the preferred provider. Ties accept fresh corrections.
 func Prefer(coverage time.Duration, rank int, previous time.Duration, previousRank int) bool {
 	const full = 23 * time.Hour
+	if rank == previousRank {
+		return coverage >= previous
+	}
 	if min(coverage, full) == min(previous, full) {
-		return rank <= previousRank
+		return rank < previousRank
 	}
 	return coverage > previous
 }
@@ -60,7 +63,13 @@ func (g Guide) Add(source string, raw map[string][]Programme, from, until time.T
 		days := make(map[time.Time][]Programme)
 		for _, p := range programmes {
 			p.Title = strings.TrimSpace(p.Title)
-			if p.Title == "" || p.Stop.Sub(p.Start) > 24*time.Hour {
+			// Some feeds publish their own full-day placeholders. They must
+			// not outrank a real schedule or inflate the coverage report.
+			switch p.Title {
+			case "", "暂无导播信息", "暂无节目单", "暂无节目信息", "精彩节目":
+				continue
+			}
+			if p.Stop.Sub(p.Start) > 24*time.Hour {
 				continue
 			}
 			start, stop := p.Start.In(Zone).Truncate(time.Second), p.Stop.In(Zone).Truncate(time.Second)

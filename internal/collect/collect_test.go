@@ -87,6 +87,29 @@ func TestRefresh(t *testing.T) {
 	}
 }
 
+func TestHistoryUnavailableDoesNotBlockToday(t *testing.T) {
+	today := model.Midnight(time.Now())
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("d") != today.Format("20060102") {
+			http.NotFound(w, r)
+			return
+		}
+		fmt.Fprintf(w, `{"data":{"cctv1":{"list":[{"title":"今天","startTime":%d,"endTime":%d}]}}}`, today.Unix(), today.Add(time.Hour).Unix())
+	}))
+	defer srv.Close()
+	db, err := store.Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	c := New(&config.Config{}, db)
+	c.delay = 0
+	raw, err := c.fetchCalendar(t.Context(), srv.URL, map[string]string{"cctv1": "tv"}, today)
+	if err != nil || len(raw["tv"]) != 1 {
+		t.Fatalf("no current programmes: %v", err)
+	}
+}
+
 func TestDownloadRejectsIncompleteFeed(t *testing.T) {
 	for _, code := range []string{"limit", "truncated", "status"} {
 		t.Run(code, func(t *testing.T) {

@@ -29,6 +29,28 @@ func TestNormalize(t *testing.T) {
 	}
 }
 
+func TestUpstreamPlaceholdersCannotHideUsableFeed(t *testing.T) {
+	day := Midnight(time.Now())
+	until := day.AddDate(0, 0, 1)
+	rank := func(_, s string) int {
+		if s == "a" {
+			return 0
+		}
+		return 1
+	}
+	for _, title := range []string{" 暂无导播信息 ", "暂无节目单", "暂无节目信息", "精彩节目"} {
+		g := make(Guide)
+		g.Add("a", map[string][]Programme{"tv": {{Start: day, Stop: until, Title: title}}}, day, until, rank)
+		if len(g) != 0 {
+			t.Fatalf("placeholder %q counted as a broadcast", title)
+		}
+		g.Add("b", map[string][]Programme{"tv": {{Start: day, Stop: day.Add(time.Hour), Title: "节目预告"}}}, day, until, rank)
+		if g[Key{"tv", day}].Source != "b" {
+			t.Fatal("missing real alternative")
+		}
+	}
+}
+
 func TestSelectionIndependentOfFetchOrder(t *testing.T) {
 	day := Midnight(time.Now())
 	rank := func(_, s string) int {

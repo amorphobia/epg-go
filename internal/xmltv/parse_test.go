@@ -42,6 +42,34 @@ func TestParseMappingAndTimes(t *testing.T) {
 	}
 }
 
+func TestParseSelectsOneChannelPerMapping(t *testing.T) {
+	const aliases = `
+		<channel id="Z"><display-name>X</display-name></channel>
+		<channel id="B"><display-name>X</display-name></channel>
+		<channel id="A"><display-name>X</display-name></channel>
+		<programme channel="Z" start="202605020930" stop="202605021030"><title>Z</title></programme>
+		<programme channel="B" start="2026050209" stop="2026050210"><title>B</title></programme>
+		<programme channel="A" start="2026050209" stop="2026050210"><title> </title></programme>
+	`
+	for _, tc := range []struct{ name, channel, programme, want string }{
+		{"exact ID overrides earlier alias", `<channel id="X"><display-name>综合</display-name></channel>`,
+			`<programme channel="X" start="202605020915" stop="202605021015"><title>X</title></programme>`, "X"},
+		{"exact ID without metadata", "",
+			`<programme channel="X" start="2026050212" stop="2026050213"><title>X</title></programme>`, "X"},
+		{"exact ID outside window", `<channel id="X"><display-name>X</display-name></channel>`,
+			`<programme channel="X" start="2026050301" stop="2026050302"><title>X</title></programme>`, "B"},
+		{"first usable alias by ID", "", "", "B"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			feed := "<tv>" + tc.channel + aliases + tc.programme + "</tv>"
+			got, err := Parse(strings.NewReader(feed), map[string]string{"X": "one"}, beijing, day, day.Add(24*time.Hour))
+			if err != nil || len(got) != 1 || len(got["one"]) != 1 || got["one"][0].Title != tc.want {
+				t.Fatalf("got %+v, error %v, want only %s", got, err, tc.want)
+			}
+		})
+	}
+}
+
 func TestParseInferStopWithinChannel(t *testing.T) {
 	const feed = `<tv>
 		<programme channel="a" start="202605030030"><title>次日</title></programme>

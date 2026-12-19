@@ -14,11 +14,16 @@ import (
 )
 
 // Parse returns programmes overlapping [from, until), without clipping them.
-// Exact channel IDs take precedence over display names. Missing offsets use
-// loc. A malformed document invalidates the entire download.
+// For each mapping key, prefer a matching ID with valid programmes in the
+// requested window. Otherwise use the lexicographically first usable ID whose
+// display name matches. Missing offsets use loc. Malformed XML fails the feed.
 func Parse(r io.Reader, mapping map[string]string, loc *time.Location, from, until time.Time) (map[string][]model.Programme, error) {
 	d := xml.NewDecoder(r)
-	ids := maps.Clone(mapping)
+	// Keep the configured key until we've selected one upstream ID per key.
+	keys := make(map[string]string, len(mapping))
+	for key := range mapping {
+		keys[key] = key
+	}
 	byChannel := make(map[string][]model.Programme)
 	var opened, closed bool
 	for {
@@ -54,16 +59,16 @@ func Parse(r io.Reader, mapping map[string]string, loc *time.Location, from, unt
 					Names []string `xml:"display-name"`
 				}
 				err = d.DecodeElement(&ch, &t)
-				if ch.ID != "" && ids[ch.ID] == "" {
+				if ch.ID != "" && keys[ch.ID] == "" {
 					for _, name := range ch.Names {
-						if id := mapping[strings.TrimSpace(name)]; id != "" {
-							ids[ch.ID] = id
+						if key := strings.TrimSpace(name); mapping[key] != "" {
+							keys[ch.ID] = key
 							break
 						}
 					}
 				}
 			case "programme":
-				id, p, readErr := readProgramme(d, t, ids, loc, from, until)
+				id, p, readErr := readProgramme(d, t, keys, loc, from, until)
 				err = readErr
 				if id != "" {
 					byChannel[id] = append(byChannel[id], p)
@@ -76,7 +81,7 @@ func Parse(r io.Reader, mapping map[string]string, loc *time.Location, from, unt
 			}
 		}
 	}
-	return selectWindow(byChannel, ids, from, until), nil
+	return selectWindow(byChannel, keys, mapping, from, until), nil
 }
 
 const maxDuration = 24 * time.Hour
@@ -129,13 +134,18 @@ func firstText(values []string) string {
 	return ""
 }
 
-func selectWindow(byChannel map[string][]model.Programme, ids map[string]string, from, until time.Time) map[string][]model.Programme {
-	out := make(map[string][]model.Programme)
-	// Infer stop times before merging aliases. Different upstream channels
-	// must never supply an end time for each other's listings.
+func selectWindow(byChannel map[string][]model.Programme, keys, mapping map[string]string, from, until time.Time) map[string][]model.Programme {
+	selected := make(map[string][]model.Programme)
 	for _, id := range slices.Sorted(maps.Keys(byChannel)) {
+		key := keys[id]
+		if id != key && len(selected[key]) != 0 {
+			continue
+		}
+		// Infer stops separately so a duplicate display name cannot truncate
+		// a broadcast on a different upstream channel.
 		list := byChannel[id]
 		slices.SortStableFunc(list, func(a, b model.Programme) int { return a.Start.Compare(b.Start) })
+		usable := list[:0]
 		for i, p := range list {
 			if p.Stop.IsZero() && i+1 < len(list) {
 				p.Stop = list[i+1].Start
@@ -144,10 +154,17 @@ func selectWindow(byChannel map[string][]model.Programme, ids map[string]string,
 				continue
 			}
 			if p.Start.Before(until) && p.Stop.After(from) {
-				local := ids[id]
-				out[local] = append(out[local], p)
+				usable = append(usable, p)
 			}
 		}
+		if len(usable) != 0 {
+			selected[key] = usable
+		}
+	}
+	out := make(map[string][]model.Programme)
+	for _, key := range slices.Sorted(maps.Keys(selected)) {
+		local := mapping[key]
+		out[local] = append(out[local], selected[key]...)
 	}
 	return out
 }

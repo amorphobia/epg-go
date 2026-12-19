@@ -105,7 +105,7 @@ func (c *Collector) Refresh(ctx context.Context, now time.Time) error {
 }
 
 func (c *Collector) fetchCalendar(ctx context.Context, endpoint string, mapping map[string]string, today time.Time) (map[string][]model.Programme, error) {
-	existing, err := c.db.Dates(ctx, today.AddDate(0, 0, -model.History), today.AddDate(0, 0, -model.PastShown))
+	existing, err := c.db.Archived(ctx, today.AddDate(0, 0, -model.History), today.AddDate(0, 0, -model.PastShown))
 	if err != nil {
 		return nil, err
 	}
@@ -117,57 +117,58 @@ func (c *Collector) fetchCalendar(ctx context.Context, endpoint string, mapping 
 		for _, id := range ids {
 			batch[id] = mapping[id]
 		}
-		failures := 0
-		for _, day := range requestDays(today, batch, existing) {
-			if !first && c.delay > 0 {
-				select {
-				case <-ctx.Done():
-					return nil, ctx.Err()
-				case <-time.After(c.delay):
+		// A provider can reject all forecast dates while serving history,
+		// or vice versa. Apply failure backoff separately in each direction.
+		for _, days := range requestDays(today, batch, existing) {
+			failures := 0
+			for _, day := range days {
+				if !first && c.delay > 0 {
+					select {
+					case <-ctx.Done():
+						return nil, ctx.Err()
+					case <-time.After(c.delay):
+					}
 				}
-			}
-			first = false
-			raw, err := fetchCCTV(ctx, c.client, endpoint, batch, day)
-			if ctx.Err() != nil {
-				return nil, ctx.Err()
-			}
-			if err != nil {
-				if errors.Is(err, errNoListings) {
+				first = false
+				raw, err := fetchCCTV(ctx, c.client, endpoint, batch, day)
+				if ctx.Err() != nil {
+					return nil, ctx.Err()
+				}
+				if err != nil {
+					if errors.Is(err, errNoListings) {
+						continue
+					}
+					log.Printf("央视网 %s 查询失败：%v", day.Format(time.DateOnly), err)
+					failures++
+					if failures >= 3 {
+						break
+					}
 					continue
 				}
-				log.Printf("央视网 %s 查询失败：%v", day.Format(time.DateOnly), err)
-				failures++
-				// Back off if the whole batch is unavailable. Missing far-future
-				// schedules alone should not prevent historical backfill.
-				if failures >= 3 {
-					break
+				failures = 0
+				for id, ps := range raw {
+					out[id] = append(out[id], ps...)
 				}
-				continue
-			}
-			failures = 0
-			for id, ps := range raw {
-				out[id] = append(out[id], ps...)
 			}
 		}
 	}
 	return out, nil
 }
 
-// Refresh the visible days and all available forecasts. Earlier history
-// only needs another request if a channel is still missing for that date.
-func requestDays(today time.Time, batch map[string]string, existing map[model.Key]bool) []time.Time {
-	var days []time.Time
-	for i := -model.PastShown; i <= model.Future; i++ {
-		days = append(days, today.AddDate(0, 0, i))
+// Request today first, then forecasts and history, nearest dates first.
+func requestDays(today time.Time, batch map[string]string, existing map[model.Key]bool) [][]time.Time {
+	var upcoming, past []time.Time
+	for i := 0; i <= model.Future; i++ {
+		upcoming = append(upcoming, today.AddDate(0, 0, i))
 	}
-	for i := model.PastShown + 1; i <= model.History; i++ {
+	for i := 1; i <= model.History; i++ {
 		day := today.AddDate(0, 0, -i)
 		for _, id := range batch {
-			if !existing[model.Key{Channel: id, Date: day}] {
-				days = append(days, day)
+			if i <= model.PastShown || !existing[model.Key{Channel: id, Date: day}] {
+				past = append(past, day)
 				break
 			}
 		}
 	}
-	return days
+	return [][]time.Time{upcoming, past}
 }
