@@ -476,7 +476,2459 @@ channels:
     feeds: []
 
   # 央视其他
+  - id: CCTV8K
+    name: CCTV8K
+    group: 央视其他
+    feeds: [{source: zsdc, id: CCTV8K}, {source: erw, id: CCTV8K}, {source: guangyu, id: CCTV8K}]
+  - id: CCTV4欧洲
+    name: CCTV4欧洲
+    group: 央视其他
+    feeds: [{source: erw, id: CCTV4欧洲}, {source: guangyu, id: CCTV4欧洲}]
+  - id: CCTV4美洲
+    name: CCTV4美洲
+    group: 央视其他
+    feeds: [{source: erw, id: CCTV4美洲}, {source: guangyu, id: CCTV4美洲}]
+  - id: CCTV娱乐
+    name: CCTV娱乐
+    group: 央视其他
+    feeds: [{source: erw, id: CCTV娱乐}, {source: guangyu, id: CCTV娱乐频道}]
   - id: CGTN英语
     name: CGTN 英语
     group: 央视其他
     feeds: [{source: zsdc, id: CGTN英语}, {source: erw, id: CGTN}, {source: guangyu, id: CGTN}]
+  - id: CGTN纪录
+    name: CGTN纪录
+    group: 央视其他
+    feeds: [{source: zsdc, id: CGTN纪录}, {source: erw, id: CGTN纪录}, {source: guangyu, id: CGTN纪录}]
+  - id: CGTN法语
+    name: CGTN法语
+    group: 央视其他
+    feeds: [{source: zsdc, id: CGTN法语}, {source: erw, id: CGTN法语}, {source: guangyu, id: CGTN法语}]
+  - id: CGTN俄语
+    name: CGTN俄语
+    group: 央视其他
+    feeds: [{source: zsdc, id: CGTN俄语}, {source: erw, id: CGTN俄语}, {source: guangyu, id: CGTN俄语}]
+  - id: CGTN西班牙语
+    name: CGTN西班牙语
+    group: 央视其他
+    feeds: [{source: zsdc, id: CGTN西班牙语}, {source: erw, id: CGTN西语}, {source: guangyu, id: CGTN西语}]
+  - id: CGTN阿拉伯语
+    name: CGTN阿拉伯语
+    group: 央视其他
+    feeds: [{source: zsdc, id: CGTN阿拉伯语}, {source: erw, id: CGTN阿语}, {source: guangyu, id: CGTN阿语}]
+
+  # 全国其他
+  - id: CETV3
+    name: CETV3
+    group: 全国其他
+    feeds: [{source: erw, id: CETV3}, {source: guangyu, id: 中国教育3}]
+  - id: CNC中文
+    name: CNC中文
+    group: 全国其他
+    feeds: [{source: erw, id: CNC中文}, {source: guangyu, id: CNC中文}]
+  - id: CNC英文
+    name: CNC英文
+    group: 全国其他
+    feeds: [{source: erw, id: CNC英文}, {source: guangyu, id: CNC英文}]
+  - id: 老故事
+    name: 老故事
+    group: 全国其他
+    feeds: [{source: erw, id: 老故事}, {source: guangyu, id: 老故事}]
+  - id: 中国交通
+    name: 中国交通
+    group: 全国其他
+    feeds: [{source: zsdc, id: 中国交通}, {source: erw, id: 中国交通}, {source: guangyu, id: 中国交通}]
+  - id: 中国天气
+    name: 中国天气
+    group: 全国其他
+    feeds: [{source: zsdc, id: 中国天气}, {source: erw, id: 中国天气}, {source: guangyu, id: 中国天气}]
+  - id: 书画频道
+    name: 书画频道
+    group: 全国其他
+    feeds: [{source: zsdc, id: 书画频道}, {source: erw, id: 书画}, {source: guangyu, id: 书画}]
+  - id: 中学生
+    name: 中学生
+    group: 全国其他
+    feeds: [{source: erw, id: 中学生}, {source: guangyu, id: 中学生}]
+  - id: 卫生健康
+    name: 卫生健康
+    group: 全国其他
+    feeds: [{source: erw, id: 卫生健康}, {source: guangyu, id: 卫生健康}]
+  - id: 发现之旅
+    name: 发现之旅
+    group: 全国其他
+    feeds: [{source: erw, id: 发现之旅}, {source: guangyu, id: 发现之旅}]
+  - id: 四海钓鱼
+    name: 四海钓鱼
+    group: 全国其他
+    feeds: [{source: zsdc, id: 四海钓鱼}, {source: erw, id: 四海钓鱼}, {source: guangyu, id: 四海钓鱼}]
+  - id: 国学
+    name: 国学
+    group: 全国其他
+    feeds: [{source: erw, id: 国学}, {source: guangyu, id: 国学}]
+  - id: 天元围棋
+    name: 天元围棋
+    group: 全国其他
+    feeds: [{source: zsdc, id: 天元围棋}, {source: erw, id: 天元围棋}, {source: guangyu, id: 天元围棋}]
+  - id: 文物宝库
+    name: 文物宝库
+    group: 全国其他
+    feeds: [{source: erw, id: 文物宝库}, {source: guangyu, id: 文物宝库}]
+  - id: 梨园
+    name: 梨园
+    group: 全国其他
+    feeds: [{source: zsdc, id: 梨园}, {source: erw, id: 梨园频道}, {source: guangyu, id: 梨园}]
+  - id: 武术世界
+    name: 武术世界
+    group: 全国其他
+    feeds: [{source: erw, id: 武术世界}, {source: guangyu, id: 武术世界}]
+  - id: 求索动物
+    name: 求索动物
+    group: 全国其他
+    feeds: [{source: erw, id: 求索动物}]
+  - id: 求索生活
+    name: 求索生活
+    group: 全国其他
+    feeds: [{source: erw, id: 求索生活}]
+  - id: 求索科学
+    name: 求索科学
+    group: 全国其他
+    feeds: [{source: erw, id: 求索科学}]
+  - id: 求索纪录
+    name: 求索纪录
+    group: 全国其他
+    feeds: [{source: erw, id: 求索纪录}, {source: guangyu, id: 求索纪录}]
+  - id: 汽摩
+    name: 汽摩
+    group: 全国其他
+    feeds: [{source: erw, id: 汽摩}, {source: guangyu, id: 汽摩}]
+  - id: 环球奇观
+    name: 环球奇观
+    group: 全国其他
+    feeds: [{source: erw, id: 环球奇观}, {source: guangyu, id: 环球奇观}]
+  - id: 环球旅游
+    name: 环球旅游
+    group: 全国其他
+    feeds: [{source: zsdc, id: 环球旅游}, {source: erw, id: 环球旅游}, {source: guangyu, id: 环球旅游}]
+  - id: 现代女性
+    name: 现代女性
+    group: 全国其他
+    feeds: [{source: erw, id: 现代女性}, {source: guangyu, id: 现代女性}]
+  - id: 电视指南
+    name: 电视指南
+    group: 全国其他
+    feeds: [{source: erw, id: 电视指南}, {source: guangyu, id: CCTV电视指南}]
+  - id: 睛彩广场舞
+    name: 睛彩广场舞
+    group: 全国其他
+    feeds: [{source: erw, id: 睛彩广场舞}, {source: guangyu, id: 睛彩广场舞}]
+  - id: 睛彩竞技
+    name: 睛彩竞技
+    group: 全国其他
+    feeds: [{source: erw, id: 睛彩竞技}, {source: guangyu, id: 睛彩竞技}]
+  - id: 睛彩篮球
+    name: 睛彩篮球
+    group: 全国其他
+    feeds: [{source: erw, id: 睛彩篮球}, {source: guangyu, id: 睛彩篮球}]
+  - id: 睛彩青少
+    name: 睛彩青少
+    group: 全国其他
+    feeds: [{source: erw, id: 睛彩青少}, {source: guangyu, id: 睛彩青少}]
+  - id: 精彩影视
+    name: 精彩影视
+    group: 全国其他
+    feeds: [{source: zsdc, id: 精彩影视}, {source: erw, id: 精彩影视}, {source: guangyu, id: 精彩影视}]
+  - id: 精彩电影
+    name: 精彩电影
+    group: 全国其他
+    feeds: [{source: erw, id: 精彩电影}]
+  - id: 魅力时尚
+    name: 魅力时尚
+    group: 全国其他
+    feeds: [{source: zsdc, id: 魅力时尚}, {source: erw, id: 魅力时尚}, {source: guangyu, id: 魅力时尚}]
+  - id: 重温经典
+    name: 重温经典
+    group: 全国其他
+    feeds: [{source: erw, id: 重温经典}, {source: guangyu, id: 重温经典频道}]
+
+  # 上海其他
+  - id: 劲爆体育
+    name: 劲爆体育
+    group: 上海其他
+    feeds: [{source: erw, id: 劲爆体育}, {source: guangyu, id: 劲爆体育}]
+  - id: 新视觉
+    name: 新视觉
+    group: 上海其他
+    feeds: [{source: erw, id: 新视觉}, {source: guangyu, id: 新视觉}]
+  - id: 魅力足球
+    name: 魅力足球
+    group: 上海其他
+    feeds: [{source: guangyu, id: 魅力足球}]
+
+  # IPTV专区
+  - id: iHOT爱体育
+    name: iHOT爱体育
+    group: IPTV专区
+    feeds: [{source: erw, id: iHOT爱体育}, {source: guangyu, id: iHOT爱体育}]
+  - id: iHOT爱历史
+    name: iHOT爱历史
+    group: IPTV专区
+    feeds: [{source: erw, id: iHOT爱历史}, {source: guangyu, id: iHOT爱历史}]
+  - id: iHOT爱喜剧
+    name: iHOT爱喜剧
+    group: IPTV专区
+    feeds: [{source: erw, id: iHOT爱喜剧}, {source: guangyu, id: iHOT爱喜剧}]
+  - id: iHOT爱旅行
+    name: iHOT爱旅行
+    group: IPTV专区
+    feeds: [{source: erw, id: iHOT爱旅行}, {source: guangyu, id: iHOT爱旅行}]
+  - id: iHOT爱浪漫
+    name: iHOT爱浪漫
+    group: IPTV专区
+    feeds: [{source: erw, id: iHOT爱浪漫}, {source: guangyu, id: iHOT爱浪漫}]
+  - id: iHOT爱科学
+    name: iHOT爱科学
+    group: IPTV专区
+    feeds: [{source: erw, id: iHOT爱科学}, {source: guangyu, id: iHOT爱科学}]
+  - id: iHOT爱科幻
+    name: iHOT爱科幻
+    group: IPTV专区
+    feeds: [{source: erw, id: iHOT爱科幻}, {source: guangyu, id: iHOT爱科幻}]
+  - id: iHOT爱谍战
+    name: iHOT爱谍战
+    group: IPTV专区
+    feeds: [{source: erw, id: iHOT爱谍战}, {source: guangyu, id: iHOT爱谍战}]
+  - id: iHOT爱赛车
+    name: iHOT爱赛车
+    group: IPTV专区
+    feeds: [{source: erw, id: iHOT爱赛车}, {source: guangyu, id: iHOT爱赛车}]
+  - id: iHOT爱院线
+    name: iHOT爱院线
+    group: IPTV专区
+    feeds: [{source: erw, id: iHOT爱院线}, {source: guangyu, id: iHOT爱院线}]
+  - id: 4K健身
+    name: 4K健身
+    group: IPTV专区
+    feeds: [{source: erw, id: 4K健身}]
+  - id: 4K宝贝
+    name: 4K宝贝
+    group: IPTV专区
+    feeds: [{source: erw, id: 4K宝贝}]
+  - id: 4K时尚
+    name: 4K时尚
+    group: IPTV专区
+    feeds: [{source: erw, id: 4K时尚}]
+  - id: 4K演唱会
+    name: 4K演唱会
+    group: IPTV专区
+    feeds: [{source: erw, id: 4K演唱会}]
+  - id: 4K电影
+    name: 4K电影
+    group: IPTV专区
+    feeds: [{source: erw, id: 4K电影}]
+  - id: 4K电视剧
+    name: 4K电视剧
+    group: IPTV专区
+    feeds: [{source: erw, id: 4K电视剧}, {source: guangyu, id: 4K电视剧}]
+  - id: 4K纪实
+    name: 4K纪实
+    group: IPTV专区
+    feeds: [{source: zsdc, id: 4K纪实}, {source: erw, id: 4K纪实}]
+  - id: 4K美食
+    name: 4K美食
+    group: IPTV专区
+    feeds: [{source: erw, id: 4K美食}]
+  - id: 全球大片专区
+    name: 全球大片专区
+    group: IPTV专区
+    feeds: [{source: zsdc, id: 全球大片专区}, {source: guangyu, id: 全球大片专区}]
+  - id: 华语影院专区
+    name: 华语影院专区
+    group: IPTV专区
+    feeds: [{source: zsdc, id: 华语影院专区}, {source: guangyu, id: 华语影院专区}]
+  - id: 星光院线专区
+    name: 星光院线专区
+    group: IPTV专区
+    feeds: [{source: zsdc, id: 星光院线专区}, {source: guangyu, id: 星光院线专区}]
+  - id: 宝宝动画专区
+    name: 宝宝动画专区
+    group: IPTV专区
+    feeds: [{source: zsdc, id: 宝宝动画专区}, {source: guangyu, id: 宝宝动画专区}]
+  - id: 百变课堂专区
+    name: 百变课堂专区
+    group: IPTV专区
+    feeds: [{source: zsdc, id: 百变课堂专区}, {source: guangyu, id: 百变课堂专区}]
+  - id: 看天下精选专区
+    name: 看天下精选专区
+    group: IPTV专区
+    feeds: [{source: zsdc, id: 看天下精选专区}, {source: guangyu, id: 看天下精选专区}]
+  - id: 青春动漫专区
+    name: 青春动漫专区
+    group: IPTV专区
+    feeds: [{source: zsdc, id: 青春动漫专区}, {source: guangyu, id: 青春动漫专区}]
+  - id: 谍战剧场专区
+    name: 谍战剧场专区
+    group: IPTV专区
+    feeds: [{source: zsdc, id: 谍战剧场专区}]
+
+  # 北京
+  - id: 北京新闻
+    name: 北京新闻
+    group: 北京
+    feeds: [{source: erw, id: 北京新闻}, {source: guangyu, id: 北京新闻}]
+  - id: 北京文艺
+    name: 北京文艺
+    group: 北京
+    feeds: [{source: erw, id: 北京文艺}, {source: guangyu, id: 北京文艺}]
+  - id: 北京纪实科教
+    name: 北京纪实科教
+    group: 北京
+    feeds: [{source: zsdc, id: 北京纪实科教}, {source: erw, id: 北京纪实科教}, {source: guangyu, id: 北京纪实科教}]
+  - id: 北京财经
+    name: 北京财经
+    group: 北京
+    feeds: [{source: erw, id: 北京财经}, {source: guangyu, id: 北京财经}]
+  - id: 北京体育休闲
+    name: 北京体育休闲
+    group: 北京
+    feeds: [{source: erw, id: 北京体育休闲}]
+  - id: 北京生活
+    name: 北京生活
+    group: 北京
+    feeds: [{source: erw, id: 北京生活}, {source: guangyu, id: 北京生活}]
+  - id: 北京影视
+    name: 北京影视
+    group: 北京
+    feeds: [{source: erw, id: 北京影视}, {source: guangyu, id: 北京影视}]
+  - id: 北京国际
+    name: 北京国际
+    group: 北京
+    feeds: [{source: erw, id: 北京国际}, {source: guangyu, id: 北京国际}]
+
+  # 天津
+  - id: 天津新闻
+    name: 天津新闻
+    group: 天津
+    feeds: [{source: erw, id: 天津新闻}, {source: guangyu, id: 天津新闻}]
+  - id: 天津都市
+    name: 天津都市
+    group: 天津
+    feeds: [{source: erw, id: 天津都市}, {source: guangyu, id: 天津都市}]
+  - id: 天津文艺
+    name: 天津文艺
+    group: 天津
+    feeds: [{source: erw, id: 天津文艺}, {source: guangyu, id: 天津文艺}]
+  - id: 天津影视
+    name: 天津影视
+    group: 天津
+    feeds: [{source: erw, id: 天津影视}, {source: guangyu, id: 天津影视}]
+  - id: 天津体育
+    name: 天津体育
+    group: 天津
+    feeds: [{source: erw, id: 天津体育}, {source: guangyu, id: 天津体育}]
+  - id: 天津教育
+    name: 天津教育
+    group: 天津
+    feeds: [{source: erw, id: 天津教育}, {source: guangyu, id: 天津教育}]
+
+  # 河北
+  - id: 河北经济生活
+    name: 河北经济生活
+    group: 河北
+    feeds: [{source: erw, id: 河北经济生活}, {source: guangyu, id: 河北经济}]
+  - id: 河北都市
+    name: 河北都市
+    group: 河北
+    feeds: [{source: erw, id: 河北都市}, {source: guangyu, id: 河北都市}]
+  - id: 河北文旅体育
+    name: 河北文旅体育
+    group: 河北
+    feeds: [{source: erw, id: 河北文旅体育}, {source: guangyu, id: 河北文旅公共}]
+  - id: 河北少儿科教
+    name: 河北少儿科教
+    group: 河北
+    feeds: [{source: erw, id: 河北少儿科教}]
+  - id: 河北三农
+    name: 河北三农
+    group: 河北
+    feeds: [{source: erw, id: 河北三农}, {source: guangyu, id: 河北三农}]
+  - id: 石家庄新闻综合
+    name: 石家庄新闻综合
+    group: 河北
+    feeds: [{source: guangyu, id: 石家庄新闻综合}]
+  - id: 石家庄生活
+    name: 石家庄生活
+    group: 河北
+    feeds: [{source: guangyu, id: 石家庄生活}]
+  - id: 石家庄娱乐
+    name: 石家庄娱乐
+    group: 河北
+    feeds: [{source: guangyu, id: 石家庄娱乐}]
+
+  # 山西
+  - id: 山西经济与科技
+    name: 山西经济与科技
+    group: 山西
+    feeds: [{source: erw, id: 山西经济与科技}, {source: guangyu, id: 山西经济}]
+  - id: 山西社会与法治
+    name: 山西社会与法治
+    group: 山西
+    feeds: [{source: erw, id: 山西社会与法治}, {source: guangyu, id: 山西社会与法治}]
+  - id: 山西影视
+    name: 山西影视
+    group: 山西
+    feeds: [{source: erw, id: 山西影视}, {source: guangyu, id: 山西影视}]
+  - id: 山西文体生活
+    name: 山西文体生活
+    group: 山西
+    feeds: [{source: erw, id: 山西文体生活}, {source: guangyu, id: 山西文体生活}]
+  - id: 黄河电视台
+    name: 黄河电视台
+    group: 山西
+    feeds: [{source: erw, id: 黄河电视台}, {source: guangyu, id: 黄河卫视}]
+  - id: 太原新闻综合
+    name: 太原新闻综合
+    group: 山西
+    feeds: [{source: guangyu, id: 太原新闻综合}]
+  - id: 太原百姓
+    name: 太原百姓
+    group: 山西
+    feeds: [{source: guangyu, id: 太原百姓}]
+  - id: 太原社教法制
+    name: 太原社教法制
+    group: 山西
+    feeds: [{source: guangyu, id: 太原社教法制}]
+  - id: 太原教育
+    name: 太原教育
+    group: 山西
+    feeds: [{source: guangyu, id: 太原教育}]
+
+  # 内蒙古
+  - id: 内蒙古新闻综合
+    name: 内蒙古新闻综合
+    group: 内蒙古
+    feeds: [{source: erw, id: 内蒙古新闻综合}, {source: guangyu, id: 内蒙新闻综合}]
+  - id: 内蒙古经济生活
+    name: 内蒙古经济生活
+    group: 内蒙古
+    feeds: [{source: erw, id: 内蒙古经济生活}, {source: guangyu, id: 内蒙经济生活}]
+  - id: 内蒙古文体娱乐
+    name: 内蒙古文体娱乐
+    group: 内蒙古
+    feeds: [{source: erw, id: 内蒙古文体娱乐}, {source: guangyu, id: 内蒙文体娱乐}]
+  - id: 内蒙古农牧
+    name: 内蒙古农牧
+    group: 内蒙古
+    feeds: [{source: erw, id: 内蒙古农牧}]
+  - id: 内蒙古少儿
+    name: 内蒙古少儿
+    group: 内蒙古
+    feeds: [{source: erw, id: 内蒙古少儿}, {source: guangyu, id: 内蒙古少儿}]
+  - id: 内蒙古蒙语卫视
+    name: 内蒙古蒙语卫视
+    group: 内蒙古
+    feeds: [{source: erw, id: 蒙语卫视}, {source: guangyu, id: 内蒙蒙语卫视}]
+  - id: 内蒙古蒙古语文化
+    name: 内蒙古蒙古语文化
+    group: 内蒙古
+    feeds: [{source: erw, id: 蒙古语文化}]
+  - id: 呼和浩特综合
+    name: 呼和浩特综合
+    group: 内蒙古
+    feeds: [{source: guangyu, id: 呼和浩特综合}]
+  - id: 呼和浩特都市
+    name: 呼和浩特都市
+    group: 内蒙古
+    feeds: [{source: guangyu, id: 呼和浩特都市}]
+  - id: 呼和浩特影视
+    name: 呼和浩特影视
+    group: 内蒙古
+    feeds: [{source: guangyu, id: 呼和浩特影视}]
+
+  # 辽宁
+  - id: 辽宁都市
+    name: 辽宁都市
+    group: 辽宁
+    feeds: [{source: erw, id: 辽宁都市}, {source: guangyu, id: 辽宁都市}]
+  - id: 辽宁经济
+    name: 辽宁经济
+    group: 辽宁
+    feeds: [{source: erw, id: 辽宁经济}, {source: guangyu, id: 辽宁经济}]
+  - id: 辽宁影视剧
+    name: 辽宁影视剧
+    group: 辽宁
+    feeds: [{source: erw, id: 辽宁影视剧}, {source: guangyu, id: 辽宁影视剧}]
+  - id: 辽宁生活
+    name: 辽宁生活
+    group: 辽宁
+    feeds: [{source: erw, id: 辽宁生活}, {source: guangyu, id: 辽宁生活}]
+  - id: 辽宁体育休闲
+    name: 辽宁体育休闲
+    group: 辽宁
+    feeds: [{source: erw, id: 辽宁体育休闲}, {source: guangyu, id: 辽宁体育}]
+  - id: 辽宁教育青少
+    name: 辽宁教育青少
+    group: 辽宁
+    feeds: [{source: erw, id: 辽宁教育青少}, {source: guangyu, id: 辽宁青少}]
+  - id: 辽宁北方
+    name: 辽宁北方
+    group: 辽宁
+    feeds: [{source: erw, id: 辽宁北方}, {source: guangyu, id: 辽宁北方}]
+  - id: 辽宁公共
+    name: 辽宁公共
+    group: 辽宁
+    feeds: [{source: erw, id: 辽宁公共}, {source: guangyu, id: 辽宁公共}]
+  - id: 鞍山综合
+    name: 鞍山综合
+    group: 辽宁
+    feeds: [{source: guangyu, id: 鞍山综合}]
+  - id: 锦州新闻
+    name: 锦州新闻
+    group: 辽宁
+    feeds: [{source: guangyu, id: 锦州新闻}]
+  - id: 锦州公共
+    name: 锦州公共
+    group: 辽宁
+    feeds: [{source: guangyu, id: 锦州公共}]
+  - id: 锦州都市
+    name: 锦州都市
+    group: 辽宁
+    feeds: [{source: guangyu, id: 锦州都市}]
+
+  # 吉林
+  - id: 吉林都市
+    name: 吉林都市
+    group: 吉林
+    feeds: [{source: erw, id: 吉林都市}, {source: guangyu, id: 吉视都市}]
+  - id: 吉林生活
+    name: 吉林生活
+    group: 吉林
+    feeds: [{source: erw, id: 吉林生活}, {source: guangyu, id: 吉视生活}]
+  - id: 吉林影视
+    name: 吉林影视
+    group: 吉林
+    feeds: [{source: erw, id: 吉林影视}, {source: guangyu, id: 吉视影视}]
+  - id: 吉林乡村
+    name: 吉林乡村
+    group: 吉林
+    feeds: [{source: erw, id: 吉林乡村}, {source: guangyu, id: 吉视乡村}]
+  - id: 吉林综艺文化
+    name: 吉林综艺文化
+    group: 吉林
+    feeds: [{source: erw, id: 吉林综艺文化}, {source: guangyu, id: 吉视综艺·文化}]
+  - id: 吉林教育
+    name: 吉林教育
+    group: 吉林
+    feeds: [{source: erw, id: 吉林教育}, {source: guangyu, id: 吉视教育}]
+  - id: 长春综合
+    name: 长春综合
+    group: 吉林
+    feeds: [{source: guangyu, id: 长春综合}]
+  - id: 长春市民
+    name: 长春市民
+    group: 吉林
+    feeds: [{source: guangyu, id: 长春市民}]
+  - id: 长春文旅体育
+    name: 长春文旅体育
+    group: 吉林
+    feeds: [{source: guangyu, id: 长春文旅体育}]
+  - id: 吉林市新闻
+    name: 吉林市新闻
+    group: 吉林
+    feeds: [{source: guangyu, id: 吉林市新闻}]
+  - id: 吉林市公共
+    name: 吉林市公共
+    group: 吉林
+    feeds: [{source: guangyu, id: 吉林市公共}]
+  - id: 吉林市科教
+    name: 吉林市科教
+    group: 吉林
+    feeds: [{source: guangyu, id: 吉林市科教}]
+  - id: 松原综合
+    name: 松原综合
+    group: 吉林
+    feeds: [{source: guangyu, id: 松原综合}]
+  - id: 延边汉语综合
+    name: 延边汉语综合
+    group: 吉林
+    feeds: [{source: guangyu, id: 延边2台}]
+
+  # 黑龙江
+  - id: 黑龙江新闻法治
+    name: 黑龙江新闻法治
+    group: 黑龙江
+    feeds: [{source: erw, id: 黑龙江新闻法治}, {source: guangyu, id: 黑龙江新闻}]
+  - id: 黑龙江都市
+    name: 黑龙江都市
+    group: 黑龙江
+    feeds: [{source: erw, id: 黑龙江都市}, {source: guangyu, id: 黑龙江都市}]
+  - id: 黑龙江影视
+    name: 黑龙江影视
+    group: 黑龙江
+    feeds: [{source: erw, id: 黑龙江影视}, {source: guangyu, id: 黑龙江影视}]
+  - id: 黑龙江文体
+    name: 黑龙江文体
+    group: 黑龙江
+    feeds: [{source: erw, id: 黑龙江文体}, {source: guangyu, id: 黑龙江文体}]
+  - id: 黑龙江农业科教
+    name: 黑龙江农业科教
+    group: 黑龙江
+    feeds: [{source: erw, id: 黑龙江农业科教}, {source: guangyu, id: 黑龙江农业科教}]
+  - id: 黑龙江少儿
+    name: 黑龙江少儿
+    group: 黑龙江
+    feeds: [{source: erw, id: 黑龙江少儿}, {source: guangyu, id: 黑龙江少儿}]
+  - id: 哈尔滨新闻综合
+    name: 哈尔滨新闻综合
+    group: 黑龙江
+    feeds: [{source: guangyu, id: 哈尔滨新闻综合}]
+  - id: 哈尔滨生活
+    name: 哈尔滨生活
+    group: 黑龙江
+    feeds: [{source: guangyu, id: 哈尔滨生活}]
+  - id: 哈尔滨影视
+    name: 哈尔滨影视
+    group: 黑龙江
+    feeds: [{source: guangyu, id: 哈尔滨影视}]
+  - id: 伊春新闻综合
+    name: 伊春新闻综合
+    group: 黑龙江
+    feeds: [{source: guangyu, id: 伊春新闻综合频道}]
+  - id: 佳木斯新闻综合
+    name: 佳木斯新闻综合
+    group: 黑龙江
+    feeds: [{source: guangyu, id: 佳木斯新闻综合}]
+  - id: 大庆综合
+    name: 大庆综合
+    group: 黑龙江
+    feeds: [{source: guangyu, id: 大庆综合频道}]
+  - id: 鹤岗综合
+    name: 鹤岗综合
+    group: 黑龙江
+    feeds: [{source: guangyu, id: 鹤岗综合}]
+  - id: 齐齐哈尔综合
+    name: 齐齐哈尔综合
+    group: 黑龙江
+    feeds: [{source: guangyu, id: 齐齐哈尔综合}]
+
+  # 江苏
+  - id: 江苏城市
+    name: 江苏城市
+    group: 江苏
+    feeds: [{source: erw, id: 江苏城市}, {source: guangyu, id: 江苏城市}]
+  - id: 江苏综艺
+    name: 江苏综艺
+    group: 江苏
+    feeds: [{source: erw, id: 江苏综艺}, {source: guangyu, id: 江苏综艺}]
+  - id: 江苏影视
+    name: 江苏影视
+    group: 江苏
+    feeds: [{source: erw, id: 江苏影视}, {source: guangyu, id: 江苏影视}]
+  - id: 江苏休闲体育
+    name: 江苏休闲体育
+    group: 江苏
+    feeds: [{source: erw, id: 江苏体育休闲}, {source: guangyu, id: 江苏休闲体育}]
+  - id: 江苏新闻
+    name: 江苏新闻
+    group: 江苏
+    feeds: [{source: erw, id: 江苏新闻}, {source: guangyu, id: 江苏新闻}]
+  - id: 江苏教育
+    name: 江苏教育
+    group: 江苏
+    feeds: [{source: erw, id: 江苏教育}, {source: guangyu, id: 江苏教育}]
+  - id: 江苏国际
+    name: 江苏国际
+    group: 江苏
+    feeds: [{source: erw, id: 江苏国际}, {source: guangyu, id: 江苏国际}]
+  - id: 优漫卡通
+    name: 优漫卡通
+    group: 江苏
+    feeds: [{source: zsdc, id: 优漫卡通}, {source: erw, id: 优漫卡通}, {source: guangyu, id: 优漫卡通}]
+  - id: 南京新闻综合
+    name: 南京新闻综合
+    group: 江苏
+    feeds: [{source: erw, id: 南京新闻综合}, {source: guangyu, id: 南京综合}]
+  - id: 南京十八生活
+    name: 南京十八生活
+    group: 江苏
+    feeds: [{source: erw, id: 南京十八生活}, {source: guangyu, id: 南京十八}]
+  - id: 南京文旅纪录
+    name: 南京文旅纪录
+    group: 江苏
+    feeds: [{source: erw, id: 南京文旅纪录}, {source: guangyu, id: 南京文旅纪录}]
+  - id: 南京教育科技
+    name: 南京教育科技
+    group: 江苏
+    feeds: [{source: erw, id: 南京教育科技}, {source: guangyu, id: 南京教育}]
+  - id: 苏州新闻综合
+    name: 苏州新闻综合
+    group: 江苏
+    feeds: [{source: erw, id: 苏州新闻综合}, {source: guangyu, id: 苏州新闻综合}]
+  - id: 苏州社会经济
+    name: 苏州社会经济
+    group: 江苏
+    feeds: [{source: erw, id: 苏州社会经济}, {source: guangyu, id: 苏州社会经济}]
+  - id: 苏州文化生活
+    name: 苏州文化生活
+    group: 江苏
+    feeds: [{source: erw, id: 苏州文化生活}, {source: guangyu, id: 苏州文化生活}]
+  - id: 苏州生活资讯
+    name: 苏州生活资讯
+    group: 江苏
+    feeds: [{source: erw, id: 苏州生活资讯}, {source: guangyu, id: 苏州生活资讯}]
+  - id: 无锡新闻综合
+    name: 无锡新闻综合
+    group: 江苏
+    feeds: [{source: erw, id: 无锡新闻综合}, {source: guangyu, id: 无锡新闻综合}]
+  - id: 无锡都市资讯
+    name: 无锡都市资讯
+    group: 江苏
+    feeds: [{source: erw, id: 无锡都市资讯}, {source: guangyu, id: 无锡都市资讯}]
+  - id: 无锡电视生活
+    name: 无锡电视生活
+    group: 江苏
+    feeds: [{source: erw, id: 无锡电视生活}]
+  - id: 无锡电视经济
+    name: 无锡电视经济
+    group: 江苏
+    feeds: [{source: erw, id: 无锡电视经济}]
+  - id: 无锡电视娱乐
+    name: 无锡电视娱乐
+    group: 江苏
+    feeds: [{source: erw, id: 无锡电视娱乐}, {source: guangyu, id: 无锡电视娱乐}]
+  - id: 常州新闻
+    name: 常州新闻
+    group: 江苏
+    feeds: [{source: guangyu, id: 常州新闻}]
+  - id: 常州生活
+    name: 常州生活
+    group: 江苏
+    feeds: [{source: guangyu, id: 常州生活}]
+  - id: 南通新闻综合
+    name: 南通新闻综合
+    group: 江苏
+    feeds: [{source: guangyu, id: 南通一套·新闻综合}]
+  - id: 徐州新闻综合
+    name: 徐州新闻综合
+    group: 江苏
+    feeds: [{source: guangyu, id: 徐州新闻综合}]
+  - id: 徐州经济生活
+    name: 徐州经济生活
+    group: 江苏
+    feeds: [{source: guangyu, id: 徐州经济生活}]
+  - id: 徐州文艺影视
+    name: 徐州文艺影视
+    group: 江苏
+    feeds: [{source: guangyu, id: 徐州文艺影视}]
+  - id: 盐城1
+    name: 盐城1
+    group: 江苏
+    feeds: [{source: guangyu, id: 盐城1}]
+  - id: 盐城2
+    name: 盐城2
+    group: 江苏
+    feeds: [{source: guangyu, id: 盐城2}]
+  - id: 淮安公共
+    name: 淮安公共
+    group: 江苏
+    feeds: [{source: guangyu, id: 淮安公共}]
+  - id: 宿迁公共
+    name: 宿迁公共
+    group: 江苏
+    feeds: [{source: guangyu, id: 宿迁公共}]
+  - id: 泰州一套
+    name: 泰州一套
+    group: 江苏
+    feeds: [{source: guangyu, id: 泰州一套}]
+  - id: 泰州二套
+    name: 泰州二套
+    group: 江苏
+    feeds: [{source: guangyu, id: 泰州2}]
+  - id: 泰州三套
+    name: 泰州三套
+    group: 江苏
+    feeds: [{source: guangyu, id: 泰州三套}]
+  - id: 连云港公共
+    name: 连云港公共
+    group: 江苏
+    feeds: [{source: guangyu, id: 连云港公共频道}]
+  - id: 吴江新闻综合
+    name: 吴江新闻综合
+    group: 江苏
+    feeds: [{source: guangyu, id: 吴江新闻综合}]
+  - id: 宜兴新闻综合
+    name: 宜兴新闻综合
+    group: 江苏
+    feeds: [{source: guangyu, id: 宜兴新闻综合}]
+
+  # 浙江
+  - id: 浙江钱江都市
+    name: 浙江钱江都市
+    group: 浙江
+    feeds: [{source: erw, id: 钱江都市}, {source: guangyu, id: 浙江钱江都市}]
+  - id: 浙江经济生活
+    name: 浙江经济生活
+    group: 浙江
+    feeds: [{source: erw, id: 浙江经济生活}, {source: guangyu, id: 浙江经济生活}]
+  - id: 浙江教科影视
+    name: 浙江教科影视
+    group: 浙江
+    feeds: [{source: erw, id: 浙江教科影视}, {source: guangyu, id: 浙江科教影视}]
+  - id: 浙江民生休闲
+    name: 浙江民生休闲
+    group: 浙江
+    feeds: [{source: erw, id: 浙江民生休闲}, {source: guangyu, id: 浙江民生休闲}]
+  - id: 浙江新闻
+    name: 浙江新闻
+    group: 浙江
+    feeds: [{source: erw, id: 浙江新闻}, {source: guangyu, id: 浙江新闻}]
+  - id: 浙江少儿
+    name: 浙江少儿
+    group: 浙江
+    feeds: [{source: erw, id: 浙江少儿}, {source: guangyu, id: 浙江少儿}]
+  - id: 之江纪录
+    name: 之江纪录
+    group: 浙江
+    feeds: [{source: erw, id: 之江纪录}, {source: guangyu, id: 之江纪录}]
+  - id: 浙江国际
+    name: 浙江国际
+    group: 浙江
+    feeds: [{source: erw, id: 浙江国际}, {source: guangyu, id: 浙江国际}]
+  - id: 杭州综合
+    name: 杭州综合
+    group: 浙江
+    feeds: [{source: erw, id: 杭州综合}, {source: guangyu, id: 杭州综合}]
+  - id: 杭州西湖明珠
+    name: 杭州西湖明珠
+    group: 浙江
+    feeds: [{source: erw, id: 西湖明珠}, {source: guangyu, id: 杭州西湖明珠}]
+  - id: 杭州生活
+    name: 杭州生活
+    group: 浙江
+    feeds: [{source: erw, id: 杭州生活}, {source: guangyu, id: 杭州生活}]
+  - id: 杭州影视
+    name: 杭州影视
+    group: 浙江
+    feeds: [{source: erw, id: 杭州影视}, {source: guangyu, id: 杭州影视}]
+  - id: 杭州青少体育
+    name: 杭州青少体育
+    group: 浙江
+    feeds: [{source: erw, id: 杭州青少体育}, {source: guangyu, id: 杭州青少体育}]
+  - id: 杭州导视
+    name: 杭州导视
+    group: 浙江
+    feeds: [{source: erw, id: 杭州导视}, {source: guangyu, id: 杭州导视}]
+  - id: 绍兴新闻综合
+    name: 绍兴新闻综合
+    group: 浙江
+    feeds: [{source: erw, id: 绍兴新闻综合}, {source: guangyu, id: 绍兴新闻综合}]
+  - id: 绍兴公共
+    name: 绍兴公共
+    group: 浙江
+    feeds: [{source: erw, id: 绍兴公共}]
+  - id: 绍兴文化影视
+    name: 绍兴文化影视
+    group: 浙江
+    feeds: [{source: erw, id: 绍兴文化影视}, {source: guangyu, id: 绍兴文化影视}]
+  - id: 金华新闻
+    name: 金华新闻
+    group: 浙江
+    feeds: [{source: guangyu, id: 金华新闻}]
+  - id: 台州新闻综合
+    name: 台州新闻综合
+    group: 浙江
+    feeds: [{source: guangyu, id: 台州新闻综合}]
+  - id: 台州公共
+    name: 台州公共
+    group: 浙江
+    feeds: [{source: guangyu, id: 台州公共}]
+  - id: 台州文化生活
+    name: 台州文化生活
+    group: 浙江
+    feeds: [{source: guangyu, id: 台州文化生活}]
+  - id: 台州城市生活
+    name: 台州城市生活
+    group: 浙江
+    feeds: [{source: guangyu, id: 台州城市生活}]
+
+  # 安徽
+  - id: 安徽经济生活
+    name: 安徽经济生活
+    group: 安徽
+    feeds: [{source: erw, id: 安徽经济生活}, {source: guangyu, id: 安徽经视}]
+  - id: 安徽影视
+    name: 安徽影视
+    group: 安徽
+    feeds: [{source: erw, id: 安徽影视}, {source: guangyu, id: 安徽影视}]
+  - id: 安徽综艺体育
+    name: 安徽综艺体育
+    group: 安徽
+    feeds: [{source: erw, id: 安徽综艺体育}, {source: guangyu, id: 安徽综艺}]
+  - id: 安徽公共
+    name: 安徽公共
+    group: 安徽
+    feeds: [{source: erw, id: 安徽公共}, {source: guangyu, id: 安徽公共}]
+  - id: 安徽农业科教
+    name: 安徽农业科教
+    group: 安徽
+    feeds: [{source: erw, id: 安徽农业科教}, {source: guangyu, id: 安徽科教}]
+  - id: 淮南新闻综合
+    name: 淮南新闻综合
+    group: 安徽
+    feeds: [{source: guangyu, id: 淮南新闻综合}]
+  - id: 淮南公共
+    name: 淮南公共
+    group: 安徽
+    feeds: [{source: guangyu, id: 淮南公共}]
+  - id: 六安新闻综合
+    name: 六安新闻综合
+    group: 安徽
+    feeds: [{source: guangyu, id: 六安电视台}]
+  - id: 六安公共
+    name: 六安公共
+    group: 安徽
+    feeds: [{source: guangyu, id: 六安公共}]
+  - id: 六安都市生活
+    name: 六安都市生活
+    group: 安徽
+    feeds: [{source: guangyu, id: 六安都市生活}]
+
+  # 福建
+  - id: 厦门卫视
+    name: 厦门卫视
+    group: 福建
+    feeds: [{source: zsdc, id: 厦门卫视}, {source: erw, id: 厦门卫视}, {source: guangyu, id: 厦门卫视}]
+  - id: 海峡卫视
+    name: 海峡卫视
+    group: 福建
+    feeds: [{source: erw, id: 海峡卫视}, {source: guangyu, id: 海峡卫视}]
+  - id: 福建综合
+    name: 福建综合
+    group: 福建
+    feeds: [{source: erw, id: 福建综合}, {source: guangyu, id: 福建综合}]
+  - id: 福建新闻
+    name: 福建新闻
+    group: 福建
+    feeds: [{source: erw, id: 福建新闻}, {source: guangyu, id: 福建新闻}]
+  - id: 福建文旅体育
+    name: 福建文旅体育
+    group: 福建
+    feeds: [{source: erw, id: 福建文旅体育}, {source: guangyu, id: 福建文旅体育}]
+  - id: 福建教育
+    name: 福建教育
+    group: 福建
+    feeds: [{source: erw, id: 福建教育}, {source: guangyu, id: 福建教育}]
+  - id: 福建少儿
+    name: 福建少儿
+    group: 福建
+    feeds: [{source: guangyu, id: 福建少儿}]
+  - id: 福州新闻
+    name: 福州新闻
+    group: 福建
+    feeds: [{source: guangyu, id: 福州新闻}]
+  - id: 福州生活
+    name: 福州生活
+    group: 福建
+    feeds: [{source: guangyu, id: 福州生活}]
+  - id: 厦门综合
+    name: 厦门综合
+    group: 福建
+    feeds: [{source: erw, id: 厦门综合}, {source: guangyu, id: 厦门综合}]
+  - id: 厦门海峡
+    name: 厦门海峡
+    group: 福建
+    feeds: [{source: erw, id: 厦门海峡}, {source: guangyu, id: 厦门海峡}]
+  - id: 泉州1
+    name: 泉州1
+    group: 福建
+    feeds: [{source: guangyu, id: 泉州1}]
+  - id: 泉州2
+    name: 泉州2
+    group: 福建
+    feeds: [{source: guangyu, id: 泉州2}]
+  - id: 南平新闻综合
+    name: 南平新闻综合
+    group: 福建
+    feeds: [{source: guangyu, id: 南平新闻综合}]
+  - id: 漳州新闻综合
+    name: 漳州新闻综合
+    group: 福建
+    feeds: [{source: guangyu, id: 漳州新闻综合}]
+  - id: 漳州公共
+    name: 漳州公共
+    group: 福建
+    feeds: [{source: guangyu, id: 漳州公共频道}]
+  - id: 龙岩综合
+    name: 龙岩综合
+    group: 福建
+    feeds: [{source: guangyu, id: 龙岩综合}]
+
+  # 江西
+  - id: 江西都市
+    name: 江西都市
+    group: 江西
+    feeds: [{source: erw, id: 江西都市}, {source: guangyu, id: 江西都市}]
+  - id: 江西经济生活
+    name: 江西经济生活
+    group: 江西
+    feeds: [{source: erw, id: 江西经济生活}, {source: guangyu, id: 江西经济}]
+  - id: 江西公共农业
+    name: 江西公共农业
+    group: 江西
+    feeds: [{source: erw, id: 江西公共农业}, {source: guangyu, id: 江西公共}]
+  - id: 江西新闻
+    name: 江西新闻
+    group: 江西
+    feeds: [{source: erw, id: 江西新闻}, {source: guangyu, id: 江西新闻}]
+  - id: 江西少儿
+    name: 江西少儿
+    group: 江西
+    feeds: [{source: erw, id: 江西少儿}, {source: guangyu, id: 江西少儿}]
+  - id: 江西教育
+    name: 江西教育
+    group: 江西
+    feeds: [{source: guangyu, id: 江西教育}]
+  - id: 江西移动
+    name: 江西移动
+    group: 江西
+    feeds: [{source: guangyu, id: 江西移动}]
+  - id: 南昌新闻综合
+    name: 南昌新闻综合
+    group: 江西
+    feeds: [{source: guangyu, id: 南昌新闻综合}]
+  - id: 南昌资讯
+    name: 南昌资讯
+    group: 江西
+    feeds: [{source: guangyu, id: 南昌资讯}]
+  - id: 南昌都市
+    name: 南昌都市
+    group: 江西
+    feeds: [{source: guangyu, id: 南昌都市}]
+  - id: 宜春新闻综合
+    name: 宜春新闻综合
+    group: 江西
+    feeds: [{source: guangyu, id: 宜春新闻综合}]
+  - id: 新余新闻综合
+    name: 新余新闻综合
+    group: 江西
+    feeds: [{source: guangyu, id: 新余新闻综合}]
+  - id: 新余公共
+    name: 新余公共
+    group: 江西
+    feeds: [{source: guangyu, id: 新余公共}]
+  - id: 赣州新闻综合
+    name: 赣州新闻综合
+    group: 江西
+    feeds: [{source: guangyu, id: 赣州新闻综合}]
+  - id: 赣州教育
+    name: 赣州教育
+    group: 江西
+    feeds: [{source: guangyu, id: 赣州教育}]
+
+  # 山东
+  - id: 山东教育卫视
+    name: 山东教育卫视
+    group: 山东
+    feeds: [{source: zsdc, id: 山东教育卫视}, {source: erw, id: 山东教育}, {source: guangyu, id: 山东教育}]
+  - id: 山东齐鲁
+    name: 山东齐鲁
+    group: 山东
+    feeds: [{source: erw, id: 山东齐鲁}, {source: guangyu, id: 山东齐鲁}]
+  - id: 山东体育休闲
+    name: 山东体育休闲
+    group: 山东
+    feeds: [{source: erw, id: 山东体育休闲}, {source: guangyu, id: 山东体育}]
+  - id: 山东综艺
+    name: 山东综艺
+    group: 山东
+    feeds: [{source: erw, id: 山东综艺}, {source: guangyu, id: 山东综艺}]
+  - id: 山东生活
+    name: 山东生活
+    group: 山东
+    feeds: [{source: erw, id: 山东生活}, {source: guangyu, id: 山东生活}]
+  - id: 山东新闻
+    name: 山东新闻
+    group: 山东
+    feeds: [{source: erw, id: 山东新闻}, {source: guangyu, id: 山东新闻}]
+  - id: 山东农科
+    name: 山东农科
+    group: 山东
+    feeds: [{source: erw, id: 山东农科}, {source: guangyu, id: 山东农科}]
+  - id: 山东少儿
+    name: 山东少儿
+    group: 山东
+    feeds: [{source: erw, id: 山东少儿}, {source: guangyu, id: 山东少儿}]
+  - id: 山东文旅
+    name: 山东文旅
+    group: 山东
+    feeds: [{source: erw, id: 山东文旅}, {source: guangyu, id: 山东文旅}]
+  - id: 济南综合
+    name: 济南综合
+    group: 山东
+    feeds: [{source: guangyu, id: 济南综合}]
+  - id: 济南生活
+    name: 济南生活
+    group: 山东
+    feeds: [{source: guangyu, id: 济南生活}]
+  - id: 济南都市
+    name: 济南都市
+    group: 山东
+    feeds: [{source: guangyu, id: 济南都市}]
+  - id: 济南体育
+    name: 济南体育
+    group: 山东
+    feeds: [{source: guangyu, id: 济南体育}]
+  - id: 济南教育
+    name: 济南教育
+    group: 山东
+    feeds: [{source: guangyu, id: 济南教育}]
+  - id: 济南鲁中
+    name: 济南鲁中
+    group: 山东
+    feeds: [{source: guangyu, id: 济南鲁中}]
+  - id: 青岛新闻综合
+    name: 青岛新闻综合
+    group: 山东
+    feeds: [{source: erw, id: 青岛新闻综合}, {source: guangyu, id: 青岛QTV-1}]
+  - id: 青岛生活服务
+    name: 青岛生活服务
+    group: 山东
+    feeds: [{source: erw, id: 青岛生活服务}, {source: guangyu, id: 青岛QTV-2}]
+  - id: 青岛影视
+    name: 青岛影视
+    group: 山东
+    feeds: [{source: erw, id: 青岛影视}, {source: guangyu, id: 青岛QTV-3}]
+  - id: 青岛财经资讯
+    name: 青岛财经资讯
+    group: 山东
+    feeds: [{source: erw, id: 青岛财经资讯}, {source: guangyu, id: 青岛QTV-4}]
+  - id: 青岛教育
+    name: 青岛教育
+    group: 山东
+    feeds: [{source: erw, id: 青岛教育}]
+  - id: 青岛都市
+    name: 青岛都市
+    group: 山东
+    feeds: [{source: erw, id: 青岛都市}]
+  - id: 东营新闻
+    name: 东营新闻
+    group: 山东
+    feeds: [{source: guangyu, id: 东营新闻}]
+  - id: 东营公共
+    name: 东营公共
+    group: 山东
+    feeds: [{source: guangyu, id: 东营公共}]
+  - id: 临沂综合
+    name: 临沂综合
+    group: 山东
+    feeds: [{source: guangyu, id: 临沂综合}]
+  - id: 威海新闻
+    name: 威海新闻
+    group: 山东
+    feeds: [{source: guangyu, id: 威海新闻}]
+  - id: 德州新闻
+    name: 德州新闻
+    group: 山东
+    feeds: [{source: guangyu, id: 德州新闻}]
+  - id: 德州生活
+    name: 德州生活
+    group: 山东
+    feeds: [{source: guangyu, id: 德州生活}]
+  - id: 日照新闻
+    name: 日照新闻
+    group: 山东
+    feeds: [{source: guangyu, id: 日照新闻}]
+  - id: 日照科教
+    name: 日照科教
+    group: 山东
+    feeds: [{source: guangyu, id: 日照科教}]
+  - id: 枣庄新闻综合
+    name: 枣庄新闻综合
+    group: 山东
+    feeds: [{source: guangyu, id: 枣庄新闻综合}]
+  - id: 泰安综合
+    name: 泰安综合
+    group: 山东
+    feeds: [{source: guangyu, id: 泰安综合}]
+  - id: 泰安经济生活
+    name: 泰安经济生活
+    group: 山东
+    feeds: [{source: guangyu, id: 泰安经济生活}]
+  - id: 济宁综合
+    name: 济宁综合
+    group: 山东
+    feeds: [{source: guangyu, id: 济宁综合}]
+  - id: 济宁公共
+    name: 济宁公共
+    group: 山东
+    feeds: [{source: guangyu, id: 济宁公共}]
+  - id: 济宁生活
+    name: 济宁生活
+    group: 山东
+    feeds: [{source: guangyu, id: 济宁生活}]
+  - id: 淄博新闻综合
+    name: 淄博新闻综合
+    group: 山东
+    feeds: [{source: guangyu, id: 淄博新闻综合}]
+  - id: 淄博文旅
+    name: 淄博文旅
+    group: 山东
+    feeds: [{source: guangyu, id: 淄博文旅}]
+  - id: 淄博民生
+    name: 淄博民生
+    group: 山东
+    feeds: [{source: guangyu, id: 淄博民生}]
+  - id: 滨州综合
+    name: 滨州综合
+    group: 山东
+    feeds: [{source: guangyu, id: 滨州综合}]
+  - id: 滨州新闻
+    name: 滨州新闻
+    group: 山东
+    feeds: [{source: guangyu, id: 滨州新闻}]
+  - id: 滨州民生
+    name: 滨州民生
+    group: 山东
+    feeds: [{source: guangyu, id: 滨州民生}]
+  - id: 潍坊新闻综合
+    name: 潍坊新闻综合
+    group: 山东
+    feeds: [{source: guangyu, id: 潍坊新闻综合}]
+  - id: 潍坊经济生活
+    name: 潍坊经济生活
+    group: 山东
+    feeds: [{source: guangyu, id: 潍坊经济生活}]
+  - id: 潍坊公共
+    name: 潍坊公共
+    group: 山东
+    feeds: [{source: guangyu, id: 潍坊公共}]
+  - id: 潍坊科教文化
+    name: 潍坊科教文化
+    group: 山东
+    feeds: [{source: guangyu, id: 潍坊科教文化}]
+  - id: 烟台新闻
+    name: 烟台新闻
+    group: 山东
+    feeds: [{source: guangyu, id: 烟台新闻}]
+  - id: 烟台经济
+    name: 烟台经济
+    group: 山东
+    feeds: [{source: guangyu, id: 烟台经济}]
+  - id: 烟台影视
+    name: 烟台影视
+    group: 山东
+    feeds: [{source: guangyu, id: 烟台影视}]
+  - id: 烟台公共
+    name: 烟台公共
+    group: 山东
+    feeds: [{source: guangyu, id: 烟台公共}]
+  - id: 聊城综合
+    name: 聊城综合
+    group: 山东
+    feeds: [{source: guangyu, id: 聊城综合}]
+  - id: 聊城民生
+    name: 聊城民生
+    group: 山东
+    feeds: [{source: guangyu, id: 聊城民生}]
+  - id: 菏泽-1
+    name: 菏泽-1
+    group: 山东
+    feeds: [{source: guangyu, id: 菏泽-1}]
+  - id: 菏泽-2
+    name: 菏泽-2
+    group: 山东
+    feeds: [{source: guangyu, id: 菏泽-2}]
+  - id: 临清综合
+    name: 临清综合
+    group: 山东
+    feeds: [{source: guangyu, id: 临清综合}]
+  - id: 乳山综合
+    name: 乳山综合
+    group: 山东
+    feeds: [{source: guangyu, id: 乳山综合}]
+  - id: 五莲新闻
+    name: 五莲新闻
+    group: 山东
+    feeds: [{source: guangyu, id: 五莲新闻}]
+  - id: 任城生活
+    name: 任城生活
+    group: 山东
+    feeds: [{source: guangyu, id: 任城生活}]
+  - id: 任城综合
+    name: 任城综合
+    group: 山东
+    feeds: [{source: guangyu, id: 任城综合}]
+  - id: 兖州新闻
+    name: 兖州新闻
+    group: 山东
+    feeds: [{source: guangyu, id: 兖州新闻}]
+  - id: 周村综合
+    name: 周村综合
+    group: 山东
+    feeds: [{source: guangyu, id: 周村综合}]
+  - id: 商河综合
+    name: 商河综合
+    group: 山东
+    feeds: [{source: guangyu, id: 商河综合}]
+  - id: 夏津公共
+    name: 夏津公共
+    group: 山东
+    feeds: [{source: guangyu, id: 夏津公共}]
+  - id: 夏津综合
+    name: 夏津综合
+    group: 山东
+    feeds: [{source: guangyu, id: 夏津综合}]
+  - id: 定陶综合
+    name: 定陶综合
+    group: 山东
+    feeds: [{source: guangyu, id: 定陶综合}]
+  - id: 岱岳综合
+    name: 岱岳综合
+    group: 山东
+    feeds: [{source: guangyu, id: 岱岳综合}]
+  - id: 崂山综合
+    name: 崂山综合
+    group: 山东
+    feeds: [{source: guangyu, id: 崂山综合}]
+  - id: 平度综合
+    name: 平度综合
+    group: 山东
+    feeds: [{source: guangyu, id: 平度综合}]
+  - id: 张店综合
+    name: 张店综合
+    group: 山东
+    feeds: [{source: guangyu, id: 张店综合}]
+  - id: 惠民综合
+    name: 惠民综合
+    group: 山东
+    feeds: [{source: guangyu, id: 惠民综合}]
+  - id: 招远综合
+    name: 招远综合
+    group: 山东
+    feeds: [{source: guangyu, id: 招远综合}]
+  - id: 无棣综合
+    name: 无棣综合
+    group: 山东
+    feeds: [{source: guangyu, id: 无棣综合}]
+  - id: 昌乐综合
+    name: 昌乐综合
+    group: 山东
+    feeds: [{source: guangyu, id: 昌乐综合}]
+  - id: 曲阜综合
+    name: 曲阜综合
+    group: 山东
+    feeds: [{source: guangyu, id: 曲阜综合}]
+  - id: 桓台综合
+    name: 桓台综合
+    group: 山东
+    feeds: [{source: guangyu, id: 桓台综合}]
+  - id: 沂水生活
+    name: 沂水生活
+    group: 山东
+    feeds: [{source: guangyu, id: 沂水生活}]
+  - id: 沂水综合
+    name: 沂水综合
+    group: 山东
+    feeds: [{source: guangyu, id: 沂水综合}]
+  - id: 沂源综合
+    name: 沂源综合
+    group: 山东
+    feeds: [{source: guangyu, id: 沂源综合}]
+  - id: 沾化综合
+    name: 沾化综合
+    group: 山东
+    feeds: [{source: guangyu, id: 沾化综合}]
+  - id: 泰山综合
+    name: 泰山综合
+    group: 山东
+    feeds: [{source: guangyu, id: 泰山综合}]
+  - id: 滨城综合
+    name: 滨城综合
+    group: 山东
+    feeds: [{source: guangyu, id: 滨城综合}]
+  - id: 禹城综合
+    name: 禹城综合
+    group: 山东
+    feeds: [{source: guangyu, id: 禹城综合}]
+  - id: 禹城综艺
+    name: 禹城综艺
+    group: 山东
+    feeds: [{source: guangyu, id: 禹城综艺}]
+  - id: 胶州综合
+    name: 胶州综合
+    group: 山东
+    feeds: [{source: guangyu, id: 胶州综合}]
+  - id: 莒县综合
+    name: 莒县综合
+    group: 山东
+    feeds: [{source: guangyu, id: 莒县综合}]
+  - id: 莱西综合
+    name: 莱西综合
+    group: 山东
+    feeds: [{source: guangyu, id: 莱西综合}]
+  - id: 邹城综合
+    name: 邹城综合
+    group: 山东
+    feeds: [{source: guangyu, id: 邹城综合}]
+  - id: 陵城综合
+    name: 陵城综合
+    group: 山东
+    feeds: [{source: guangyu, id: 陵城综合}]
+  - id: 鱼台生活
+    name: 鱼台生活
+    group: 山东
+    feeds: [{source: guangyu, id: 鱼台生活}]
+  - id: 鱼台综合
+    name: 鱼台综合
+    group: 山东
+    feeds: [{source: guangyu, id: 鱼台综合}]
+  - id: 黄岛生活
+    name: 黄岛生活
+    group: 山东
+    feeds: [{source: guangyu, id: 黄岛生活}]
+  - id: 齐河综合
+    name: 齐河综合
+    group: 山东
+    feeds: [{source: guangyu, id: 齐河综合}]
+  - id: 龙口综合
+    name: 龙口综合
+    group: 山东
+    feeds: [{source: guangyu, id: 龙口综合}]
+
+  # 河南
+  - id: 河南都市
+    name: 河南都市
+    group: 河南
+    feeds: [{source: erw, id: 河南都市}, {source: guangyu, id: 河南都市}]
+  - id: 河南民生
+    name: 河南民生
+    group: 河南
+    feeds: [{source: erw, id: 河南民生}, {source: guangyu, id: 河南民生}]
+  - id: 河南法治
+    name: 河南法治
+    group: 河南
+    feeds: [{source: erw, id: 河南法治}, {source: guangyu, id: 河南法治}]
+  - id: 河南电视剧
+    name: 河南电视剧
+    group: 河南
+    feeds: [{source: erw, id: 河南电视剧}, {source: guangyu, id: 河南电视剧}]
+  - id: 河南新闻
+    name: 河南新闻
+    group: 河南
+    feeds: [{source: erw, id: 河南新闻}, {source: guangyu, id: 河南新闻}]
+  - id: 河南乡村
+    name: 河南乡村
+    group: 河南
+    feeds: [{source: erw, id: 河南乡村}, {source: guangyu, id: 河南乡村}]
+  - id: 河南公共
+    name: 河南公共
+    group: 河南
+    feeds: [{source: erw, id: 河南公共}, {source: guangyu, id: 河南公共}]
+  - id: 郑州新闻
+    name: 郑州新闻
+    group: 河南
+    feeds: [{source: guangyu, id: 郑州新闻}]
+  - id: 郑州商都
+    name: 郑州商都
+    group: 河南
+    feeds: [{source: guangyu, id: 郑州商都}]
+  - id: 郑州文体
+    name: 郑州文体
+    group: 河南
+    feeds: [{source: guangyu, id: 郑州文体}]
+  - id: 郑州生活
+    name: 郑州生活
+    group: 河南
+    feeds: [{source: guangyu, id: 郑州生活}]
+  - id: 郑州妇女
+    name: 郑州妇女
+    group: 河南
+    feeds: [{source: guangyu, id: 郑州妇女}]
+  - id: 郑州戏曲
+    name: 郑州戏曲
+    group: 河南
+    feeds: [{source: guangyu, id: 郑州戏曲}]
+  - id: 三门峡1新闻综合
+    name: 三门峡1新闻综合
+    group: 河南
+    feeds: [{source: guangyu, id: 三门峡1新闻综合}]
+  - id: 三门峡2公共
+    name: 三门峡2公共
+    group: 河南
+    feeds: [{source: guangyu, id: 三门峡2公共}]
+  - id: 信阳1综合
+    name: 信阳1综合
+    group: 河南
+    feeds: [{source: guangyu, id: 信阳1综合}]
+  - id: 南阳3科教
+    name: 南阳3科教
+    group: 河南
+    feeds: [{source: guangyu, id: 南阳3科教}]
+  - id: 周口1新闻综合
+    name: 周口1新闻综合
+    group: 河南
+    feeds: [{source: guangyu, id: 周口1新闻综合}]
+  - id: 周口2公共
+    name: 周口2公共
+    group: 河南
+    feeds: [{source: guangyu, id: 周口2公共}]
+  - id: 平顶山1新闻综合
+    name: 平顶山1新闻综合
+    group: 河南
+    feeds: [{source: guangyu, id: 平顶山1新闻综合}]
+  - id: 平顶山2城市
+    name: 平顶山2城市
+    group: 河南
+    feeds: [{source: guangyu, id: 平顶山2城市}]
+  - id: 平顶山3公共
+    name: 平顶山3公共
+    group: 河南
+    feeds: [{source: guangyu, id: 平顶山3公共}]
+  - id: 开封1新闻综合
+    name: 开封1新闻综合
+    group: 河南
+    feeds: [{source: guangyu, id: 开封1新闻综合}]
+  - id: 新乡2公共
+    name: 新乡2公共
+    group: 河南
+    feeds: [{source: guangyu, id: 新乡2公共}]
+  - id: 新乡3影视
+    name: 新乡3影视
+    group: 河南
+    feeds: [{source: guangyu, id: 新乡3影视}]
+  - id: 新乡4生活
+    name: 新乡4生活
+    group: 河南
+    feeds: [{source: guangyu, id: 新乡4生活}]
+  - id: 许昌1新闻综合
+    name: 许昌1新闻综合
+    group: 河南
+    feeds: [{source: guangyu, id: 许昌1新闻综合}]
+  - id: 驻马店科教
+    name: 驻马店科教
+    group: 河南
+    feeds: [{source: guangyu, id: 驻马店科教}]
+
+  # 湖北
+  - id: 湖北综合
+    name: 湖北综合
+    group: 湖北
+    feeds: [{source: erw, id: 湖北综合}, {source: guangyu, id: 湖北综合}]
+  - id: 湖北经视
+    name: 湖北经视
+    group: 湖北
+    feeds: [{source: erw, id: 湖北经视}, {source: guangyu, id: 湖北经济}]
+  - id: 湖北影视
+    name: 湖北影视
+    group: 湖北
+    feeds: [{source: erw, id: 湖北影视}, {source: guangyu, id: 湖北影视}]
+  - id: 湖北教育
+    name: 湖北教育
+    group: 湖北
+    feeds: [{source: erw, id: 湖北教育}, {source: guangyu, id: 湖北教育}]
+  - id: 湖北垄上
+    name: 湖北垄上
+    group: 湖北
+    feeds: [{source: erw, id: 湖北垄上}, {source: guangyu, id: 湖北垄上}]
+  - id: 湖北导视
+    name: 湖北导视
+    group: 湖北
+    feeds: [{source: guangyu, id: 湖北导视}]
+  - id: 武汉新闻综合
+    name: 武汉新闻综合
+    group: 湖北
+    feeds: [{source: erw, id: 武汉新闻综合}, {source: guangyu, id: 武汉新闻综合}]
+  - id: 武汉电视剧
+    name: 武汉电视剧
+    group: 湖北
+    feeds: [{source: erw, id: 武汉电视剧}, {source: guangyu, id: 武汉影视}]
+  - id: 武汉都市文体
+    name: 武汉都市文体
+    group: 湖北
+    feeds: [{source: erw, id: 武汉都市文体}, {source: guangyu, id: 武汉文体}]
+  - id: 武汉教育
+    name: 武汉教育
+    group: 湖北
+    feeds: [{source: erw, id: 武汉教育}, {source: guangyu, id: 武汉教育}]
+  - id: 十堰新闻
+    name: 十堰新闻
+    group: 湖北
+    feeds: [{source: guangyu, id: 十堰新闻}]
+  - id: 十堰经济
+    name: 十堰经济
+    group: 湖北
+    feeds: [{source: guangyu, id: 十堰经济}]
+  - id: 十堰导视
+    name: 十堰导视
+    group: 湖北
+    feeds: [{source: guangyu, id: 十堰导视}]
+  - id: 孝感孝南
+    name: 孝感孝南
+    group: 湖北
+    feeds: [{source: guangyu, id: 孝感孝南}]
+  - id: 孝感新闻
+    name: 孝感新闻
+    group: 湖北
+    feeds: [{source: guangyu, id: 孝感新闻}]
+  - id: 孝感生活
+    name: 孝感生活
+    group: 湖北
+    feeds: [{source: guangyu, id: 孝感生活}]
+  - id: 宜昌综合
+    name: 宜昌综合
+    group: 湖北
+    feeds: [{source: guangyu, id: 宜昌综合}]
+  - id: 宜昌旅游生活
+    name: 宜昌旅游生活
+    group: 湖北
+    feeds: [{source: guangyu, id: 宜昌旅游生活}]
+  - id: 荆门科教
+    name: 荆门科教
+    group: 湖北
+    feeds: [{source: guangyu, id: 荆门科教}]
+  - id: 葛洲坝综合
+    name: 葛洲坝综合
+    group: 湖北
+    feeds: [{source: guangyu, id: 葛洲坝综合}]
+  - id: 襄阳综合
+    name: 襄阳综合
+    group: 湖北
+    feeds: [{source: guangyu, id: 襄阳综合}]
+  - id: 襄阳经济
+    name: 襄阳经济
+    group: 湖北
+    feeds: [{source: guangyu, id: 襄阳经济}]
+  - id: 襄阳公共
+    name: 襄阳公共
+    group: 湖北
+    feeds: [{source: guangyu, id: 襄阳公共}]
+  - id: 随州综合
+    name: 随州综合
+    group: 湖北
+    feeds: [{source: guangyu, id: 随州综合}]
+  - id: 随州农村
+    name: 随州农村
+    group: 湖北
+    feeds: [{source: guangyu, id: 随州农村}]
+  - id: 黄冈综合
+    name: 黄冈综合
+    group: 湖北
+    feeds: [{source: guangyu, id: 黄冈综合}]
+  - id: 黄冈生活
+    name: 黄冈生活
+    group: 湖北
+    feeds: [{source: guangyu, id: 黄冈生活}]
+  - id: 黄石新闻
+    name: 黄石新闻
+    group: 湖北
+    feeds: [{source: guangyu, id: 黄石新闻}]
+  - id: 黄石都市
+    name: 黄石都市
+    group: 湖北
+    feeds: [{source: guangyu, id: 黄石都市}]
+
+  # 湖南
+  - id: 湖南经视
+    name: 湖南经视
+    group: 湖南
+    feeds: [{source: erw, id: 湖南经视}, {source: guangyu, id: 湖南经视}]
+  - id: 湖南娱乐
+    name: 湖南娱乐
+    group: 湖南
+    feeds: [{source: erw, id: 湖南娱乐}, {source: guangyu, id: 湖南娱乐}]
+  - id: 湖南电视剧
+    name: 湖南电视剧
+    group: 湖南
+    feeds: [{source: erw, id: 湖南电视剧}, {source: guangyu, id: 湖南电视剧}]
+  - id: 湖南电影
+    name: 湖南电影
+    group: 湖南
+    feeds: [{source: erw, id: 湖南电影}, {source: guangyu, id: 湖南电影}]
+  - id: 湖南爱晚
+    name: 湖南爱晚
+    group: 湖南
+    feeds: [{source: erw, id: 湖南爱晚}, {source: guangyu, id: 湖南爱晚}]
+  - id: 湖南国际
+    name: 湖南国际
+    group: 湖南
+    feeds: [{source: erw, id: 湖南国际}, {source: guangyu, id: 湖南国际}]
+  - id: 长沙影视
+    name: 长沙影视
+    group: 湖南
+    feeds: [{source: guangyu, id: 长沙影视}]
+  - id: 长沙政法
+    name: 长沙政法
+    group: 湖南
+    feeds: [{source: guangyu, id: 长沙政法}]
+
+  # 广东
+  - id: 大湾区卫视
+    name: 大湾区卫视
+    group: 广东
+    feeds: [{source: erw, id: 大湾区卫视}]
+  - id: 广东珠江
+    name: 广东珠江
+    group: 广东
+    feeds: [{source: erw, id: 广东珠江}, {source: guangyu, id: 广东珠江}]
+  - id: 广东新闻
+    name: 广东新闻
+    group: 广东
+    feeds: [{source: erw, id: 广东新闻}, {source: guangyu, id: 广东新闻}]
+  - id: 广东经济科教
+    name: 广东经济科教
+    group: 广东
+    feeds: [{source: erw, id: 广东经济科教}, {source: guangyu, id: 广东经济}]
+  - id: 广东体育
+    name: 广东体育
+    group: 广东
+    feeds: [{source: erw, id: 广东体育}, {source: guangyu, id: 广东体育}]
+  - id: 广东民生
+    name: 广东民生
+    group: 广东
+    feeds: [{source: erw, id: 广东民生}, {source: guangyu, id: 广东民生}]
+  - id: 广东影视
+    name: 广东影视
+    group: 广东
+    feeds: [{source: erw, id: 广东影视}, {source: guangyu, id: 广东影视}]
+  - id: 广东少儿
+    name: 广东少儿
+    group: 广东
+    feeds: [{source: erw, id: 广东少儿}, {source: guangyu, id: 广东少儿}]
+  - id: 广东移动
+    name: 广东移动
+    group: 广东
+    feeds: [{source: erw, id: 广东移动}, {source: guangyu, id: 广东移动}]
+  - id: 广东4K超高清
+    name: 广东4K超高清
+    group: 广东
+    feeds: [{source: erw, id: 广东4K超高清}, {source: guangyu, id: 广东4K超高清}]
+  - id: 广州综合
+    name: 广州综合
+    group: 广东
+    feeds: [{source: erw, id: 广州综合}, {source: guangyu, id: 广州综合}]
+  - id: 广州新闻
+    name: 广州新闻
+    group: 广东
+    feeds: [{source: erw, id: 广州新闻}, {source: guangyu, id: 广州新闻}]
+  - id: 南国都市4K
+    name: 南国都市4K
+    group: 广东
+    feeds: [{source: erw, id: 南国都市4K}, {source: guangyu, id: 南国都市}]
+  - id: 深圳都市
+    name: 深圳都市
+    group: 广东
+    feeds: [{source: erw, id: 深圳都市}, {source: guangyu, id: 深圳都市}]
+  - id: 深圳电视剧
+    name: 深圳电视剧
+    group: 广东
+    feeds: [{source: erw, id: 深圳电视剧}, {source: guangyu, id: 深圳电视剧}]
+  - id: 深圳少儿
+    name: 深圳少儿
+    group: 广东
+    feeds: [{source: erw, id: 深圳少儿}, {source: guangyu, id: 深圳少儿}]
+  - id: 深圳国际
+    name: 深圳国际
+    group: 广东
+    feeds: [{source: erw, id: 深圳国际}, {source: guangyu, id: 深圳国际}]
+  - id: 深圳移动
+    name: 深圳移动
+    group: 广东
+    feeds: [{source: erw, id: 深圳移动}, {source: guangyu, id: 深圳移动}]
+  - id: 深圳龙岗
+    name: 深圳龙岗
+    group: 广东
+    feeds: [{source: guangyu, id: 深圳龙岗}]
+  - id: 东莞新闻综合
+    name: 东莞新闻综合
+    group: 广东
+    feeds: [{source: guangyu, id: 东莞新闻综合}]
+  - id: 中山综合
+    name: 中山综合
+    group: 广东
+    feeds: [{source: guangyu, id: 中山综合}]
+  - id: 中山公共
+    name: 中山公共
+    group: 广东
+    feeds: [{source: guangyu, id: 中山公共}]
+  - id: 中山教育
+    name: 中山教育
+    group: 广东
+    feeds: [{source: guangyu, id: 中山教育}]
+  - id: 云浮综合
+    name: 云浮综合
+    group: 广东
+    feeds: [{source: guangyu, id: 云浮综合}]
+  - id: 佛山综合
+    name: 佛山综合
+    group: 广东
+    feeds: [{source: guangyu, id: 佛山综合}]
+  - id: 佛山南海
+    name: 佛山南海
+    group: 广东
+    feeds: [{source: guangyu, id: 佛山南海}]
+  - id: 佛山顺德
+    name: 佛山顺德
+    group: 广东
+    feeds: [{source: guangyu, id: 佛山顺德}]
+  - id: 佛山城市生活
+    name: 佛山城市生活
+    group: 广东
+    feeds: [{source: guangyu, id: 佛山城市生活}]
+  - id: 惠州综合
+    name: 惠州综合
+    group: 广东
+    feeds: [{source: guangyu, id: 惠州综合}]
+  - id: 惠州都市生活
+    name: 惠州都市生活
+    group: 广东
+    feeds: [{source: guangyu, id: 惠州都市生活}]
+  - id: 揭阳综合
+    name: 揭阳综合
+    group: 广东
+    feeds: [{source: guangyu, id: 揭阳综合}]
+  - id: 梅州综合
+    name: 梅州综合
+    group: 广东
+    feeds: [{source: guangyu, id: 梅州综合}]
+  - id: 梅州客家生活
+    name: 梅州客家生活
+    group: 广东
+    feeds: [{source: guangyu, id: 梅州客家生活}]
+  - id: 汕头新闻综合
+    name: 汕头新闻综合
+    group: 广东
+    feeds: [{source: erw, id: 汕头新闻综合}, {source: guangyu, id: 汕头新闻综合}]
+  - id: 汕头经济生活
+    name: 汕头经济生活
+    group: 广东
+    feeds: [{source: erw, id: 汕头经济生活}, {source: guangyu, id: 汕头经济生活}]
+  - id: 汕头文旅体育
+    name: 汕头文旅体育
+    group: 广东
+    feeds: [{source: guangyu, id: 汕头文旅体育}]
+  - id: 汕尾新闻综合
+    name: 汕尾新闻综合
+    group: 广东
+    feeds: [{source: guangyu, id: 汕尾新闻综合}]
+  - id: 江门综合
+    name: 江门综合
+    group: 广东
+    feeds: [{source: guangyu, id: 江门综合}]
+  - id: 河源综合
+    name: 河源综合
+    group: 广东
+    feeds: [{source: guangyu, id: 河源综合}]
+  - id: 清远新闻综合
+    name: 清远新闻综合
+    group: 广东
+    feeds: [{source: guangyu, id: 清远新闻综合}]
+  - id: 湛江新闻综合
+    name: 湛江新闻综合
+    group: 广东
+    feeds: [{source: guangyu, id: 湛江新闻综合}]
+  - id: 湛江公共
+    name: 湛江公共
+    group: 广东
+    feeds: [{source: guangyu, id: 湛江公共}]
+  - id: 潮州综合
+    name: 潮州综合
+    group: 广东
+    feeds: [{source: guangyu, id: 潮州综合}]
+  - id: 潮州民生
+    name: 潮州民生
+    group: 广东
+    feeds: [{source: guangyu, id: 潮州民生}]
+  - id: 潮安综合
+    name: 潮安综合
+    group: 广东
+    feeds: [{source: guangyu, id: 潮安综合}]
+  - id: 珠海新闻
+    name: 珠海新闻
+    group: 广东
+    feeds: [{source: guangyu, id: 珠海新闻}]
+  - id: 珠海二套
+    name: 珠海二套
+    group: 广东
+    feeds: [{source: guangyu, id: 珠海二套}]
+  - id: 肇庆新闻综合
+    name: 肇庆新闻综合
+    group: 广东
+    feeds: [{source: guangyu, id: 肇庆新闻综合}]
+  - id: 茂名综合
+    name: 茂名综合
+    group: 广东
+    feeds: [{source: guangyu, id: 茂名综合}]
+  - id: 阳江综合
+    name: 阳江综合
+    group: 广东
+    feeds: [{source: guangyu, id: 阳江1}]
+  - id: 韶关综合
+    name: 韶关综合
+    group: 广东
+    feeds: [{source: guangyu, id: 韶关综合}]
+
+  # 广西
+  - id: 广西综艺旅游
+    name: 广西综艺旅游
+    group: 广西
+    feeds: [{source: erw, id: 广西综艺旅游}, {source: guangyu, id: 广西综艺}]
+  - id: 广西都市
+    name: 广西都市
+    group: 广西
+    feeds: [{source: erw, id: 广西都市}, {source: guangyu, id: 广西都市}]
+  - id: 广西新闻
+    name: 广西新闻
+    group: 广西
+    feeds: [{source: erw, id: 广西新闻}, {source: guangyu, id: 广西新闻}]
+  - id: 广西影视
+    name: 广西影视
+    group: 广西
+    feeds: [{source: erw, id: 广西影视}, {source: guangyu, id: 广西影视}]
+  - id: 广西国际
+    name: 广西国际
+    group: 广西
+    feeds: [{source: erw, id: 广西国际}, {source: guangyu, id: 广西国际}]
+  - id: 北海新闻综合
+    name: 北海新闻综合
+    group: 广西
+    feeds: [{source: guangyu, id: 北海新闻综合}]
+  - id: 北海经济科教
+    name: 北海经济科教
+    group: 广西
+    feeds: [{source: guangyu, id: 北海经济科教}]
+  - id: 崇左综合
+    name: 崇左综合
+    group: 广西
+    feeds: [{source: guangyu, id: 崇左综合}]
+  - id: 来宾综合
+    name: 来宾综合
+    group: 广西
+    feeds: [{source: guangyu, id: 来宾综合}]
+  - id: 柳州新闻综合
+    name: 柳州新闻综合
+    group: 广西
+    feeds: [{source: guangyu, id: 柳州新闻综合}]
+  - id: 玉林新闻综合
+    name: 玉林新闻综合
+    group: 广西
+    feeds: [{source: guangyu, id: 玉林新闻综合}]
+  - id: 百色综合
+    name: 百色综合
+    group: 广西
+    feeds: [{source: guangyu, id: 百色综合}]
+  - id: 钦州综合
+    name: 钦州综合
+    group: 广西
+    feeds: [{source: guangyu, id: 钦州综合}]
+  - id: 防城港综合
+    name: 防城港综合
+    group: 广西
+    feeds: [{source: guangyu, id: 防城港综合}]
+
+  # 海南
+  - id: 海南自贸
+    name: 海南自贸
+    group: 海南
+    feeds: [{source: erw, id: 海南自贸}, {source: guangyu, id: 海南自贸}]
+  - id: 海南新闻
+    name: 海南新闻
+    group: 海南
+    feeds: [{source: erw, id: 海南新闻}, {source: guangyu, id: 海南新闻}]
+  - id: 海南文旅
+    name: 海南文旅
+    group: 海南
+    feeds: [{source: erw, id: 海南文旅}, {source: guangyu, id: 海南文旅}]
+  - id: 海南社会与法
+    name: 海南社会与法
+    group: 海南
+    feeds: [{source: erw, id: 海南社会与法}, {source: guangyu, id: 海南社会与法}]
+  - id: 海南少儿
+    name: 海南少儿
+    group: 海南
+    feeds: [{source: erw, id: 海南少儿}, {source: guangyu, id: 海南少儿}]
+  - id: 三亚综合
+    name: 三亚综合
+    group: 海南
+    feeds: [{source: guangyu, id: 三亚1台}]
+  - id: 海口1台
+    name: 海口1台
+    group: 海南
+    feeds: [{source: guangyu, id: 海口1台}]
+  - id: 海口2台
+    name: 海口2台
+    group: 海南
+    feeds: [{source: guangyu, id: 海口2台}]
+  - id: 海口3台
+    name: 海口3台
+    group: 海南
+    feeds: [{source: guangyu, id: 海口3台}]
+
+  # 重庆
+  - id: 重庆新闻
+    name: 重庆新闻
+    group: 重庆
+    feeds: [{source: erw, id: 重庆新闻}, {source: guangyu, id: 重庆新闻}]
+  - id: 重庆影视剧
+    name: 重庆影视剧
+    group: 重庆
+    feeds: [{source: erw, id: 重庆影视剧}, {source: guangyu, id: 重庆影视}]
+  - id: 重庆文体娱乐
+    name: 重庆文体娱乐
+    group: 重庆
+    feeds: [{source: erw, id: 重庆文体娱乐}, {source: guangyu, id: 重庆文体}]
+  - id: 重庆社会与法
+    name: 重庆社会与法
+    group: 重庆
+    feeds: [{source: erw, id: 重庆社会与法}, {source: guangyu, id: 重庆社会与法}]
+  - id: 重庆新农村
+    name: 重庆新农村
+    group: 重庆
+    feeds: [{source: erw, id: 重庆新农村}, {source: guangyu, id: 重庆农村}]
+  - id: 重庆少儿
+    name: 重庆少儿
+    group: 重庆
+    feeds: [{source: erw, id: 重庆少儿}, {source: guangyu, id: 重庆少儿}]
+  - id: 重庆红叶
+    name: 重庆红叶
+    group: 重庆
+    feeds: [{source: erw, id: 重庆红叶}, {source: guangyu, id: 重庆红叶}]
+  - id: 重庆红岩文化
+    name: 重庆红岩文化
+    group: 重庆
+    feeds: [{source: erw, id: 重庆红岩文化}, {source: guangyu, id: 重庆红岩文化}]
+  - id: 重庆党员教育
+    name: 重庆党员教育
+    group: 重庆
+    feeds: [{source: erw, id: 重庆党员教育}, {source: guangyu, id: 重庆党员教育}]
+  - id: 重庆移动
+    name: 重庆移动
+    group: 重庆
+    feeds: [{source: erw, id: 重庆移动}, {source: guangyu, id: 重庆移动}]
+  - id: 重庆国际
+    name: 重庆国际
+    group: 重庆
+    feeds: [{source: guangyu, id: 重庆国际}]
+
+  # 四川
+  - id: 康巴卫视
+    name: 康巴卫视
+    group: 四川
+    feeds: [{source: zsdc, id: 康巴卫视}, {source: erw, id: 康巴卫视}, {source: guangyu, id: 康巴卫视}]
+  - id: 四川文化旅游
+    name: 四川文化旅游
+    group: 四川
+    feeds: [{source: zsdc, id: SCTV2}, {source: erw, id: 四川文化旅游}, {source: guangyu, id: 四川文化旅游}]
+  - id: 四川经济
+    name: 四川经济
+    group: 四川
+    feeds: [{source: zsdc, id: SCTV3}, {source: erw, id: 四川经济}, {source: guangyu, id: 四川经济}]
+  - id: 四川新闻
+    name: 四川新闻
+    group: 四川
+    feeds: [{source: zsdc, id: SCTV4}, {source: erw, id: 四川新闻}, {source: guangyu, id: 四川新闻资讯}]
+  - id: 四川影视文艺
+    name: 四川影视文艺
+    group: 四川
+    feeds: [{source: zsdc, id: SCTV5}, {source: erw, id: 四川影视文艺}, {source: guangyu, id: 四川影视文艺}]
+  - id: 四川妇女儿童
+    name: 四川妇女儿童
+    group: 四川
+    feeds: [{source: zsdc, id: SCTV7}, {source: erw, id: 四川妇女儿童}, {source: guangyu, id: 四川妇女儿童}]
+  - id: 四川科教
+    name: 四川科教
+    group: 四川
+    feeds: [{source: zsdc, id: SCTV科教}, {source: erw, id: 四川科教}, {source: guangyu, id: 四川科教频道}]
+  - id: 四川乡村
+    name: 四川乡村
+    group: 四川
+    feeds: [{source: zsdc, id: 四川乡村}, {source: erw, id: 四川乡村}, {source: guangyu, id: 四川乡村}]
+  - id: 峨眉电影
+    name: 峨眉电影
+    group: 四川
+    feeds: [{source: zsdc, id: 峨眉电影}, {source: erw, id: 峨眉电影}, {source: guangyu, id: 四川峨眉电影}]
+  - id: 成都新闻综合
+    name: 成都新闻综合
+    group: 四川
+    feeds: [{source: zsdc, id: CDTV1}, {source: erw, id: 成都新闻综合}, {source: guangyu, id: 成都新闻综合}]
+  - id: 成都经济资讯
+    name: 成都经济资讯
+    group: 四川
+    feeds: [{source: zsdc, id: CDTV2}, {source: erw, id: 成都经济资讯}, {source: guangyu, id: 成都经济资讯}]
+  - id: 成都都市生活
+    name: 成都都市生活
+    group: 四川
+    feeds: [{source: zsdc, id: CDTV3}, {source: erw, id: 成都都市生活}, {source: guangyu, id: 成都都市生活}]
+  - id: 成都影视文艺
+    name: 成都影视文艺
+    group: 四川
+    feeds: [{source: zsdc, id: CDTV4}, {source: erw, id: 成都影视文艺}, {source: guangyu, id: 成都影视文艺}]
+  - id: 成都公共
+    name: 成都公共
+    group: 四川
+    feeds: [{source: zsdc, id: CDTV5}, {source: erw, id: 成都公共}, {source: guangyu, id: 成都公共}]
+  - id: 成都少儿
+    name: 成都少儿
+    group: 四川
+    feeds: [{source: zsdc, id: CDTV6}, {source: erw, id: 成都少儿}, {source: guangyu, id: 成都少儿}]
+  - id: 乐山新闻综合
+    name: 乐山新闻综合
+    group: 四川
+    feeds: [{source: guangyu, id: 乐山新闻综合}]
+  - id: 南充综合
+    name: 南充综合
+    group: 四川
+    feeds: [{source: guangyu, id: 南充综合}]
+  - id: 宜宾新闻综合
+    name: 宜宾新闻综合
+    group: 四川
+    feeds: [{source: guangyu, id: 宜宾新闻综合}]
+  - id: 广元综合
+    name: 广元综合
+    group: 四川
+    feeds: [{source: guangyu, id: 广元综合}]
+  - id: 广元公共
+    name: 广元公共
+    group: 四川
+    feeds: [{source: guangyu, id: 广元公共}]
+  - id: 攀枝花新闻综合
+    name: 攀枝花新闻综合
+    group: 四川
+    feeds: [{source: guangyu, id: 攀枝花新闻综合}]
+  - id: 泸州新闻综合
+    name: 泸州新闻综合
+    group: 四川
+    feeds: [{source: guangyu, id: 泸州新闻综合}]
+  - id: 眉山综合
+    name: 眉山综合
+    group: 四川
+    feeds: [{source: guangyu, id: 眉山综合}]
+  - id: 自贡综合
+    name: 自贡综合
+    group: 四川
+    feeds: [{source: guangyu, id: 自贡综合}]
+  - id: 自贡公共
+    name: 自贡公共
+    group: 四川
+    feeds: [{source: guangyu, id: 自贡公共}]
+  - id: 遂宁综合
+    name: 遂宁综合
+    group: 四川
+    feeds: [{source: guangyu, id: 遂宁综合}]
+
+  # 贵州
+  - id: 贵州公共
+    name: 贵州公共
+    group: 贵州
+    feeds: [{source: erw, id: 贵州公共}, {source: guangyu, id: 贵州公共}]
+  - id: 贵州影视文艺
+    name: 贵州影视文艺
+    group: 贵州
+    feeds: [{source: erw, id: 贵州影视文艺}, {source: guangyu, id: 贵州影视文艺}]
+  - id: 贵州大众生活
+    name: 贵州大众生活
+    group: 贵州
+    feeds: [{source: erw, id: 贵州大众生活}, {source: guangyu, id: 贵州大众生活}]
+  - id: 贵州生态乡村
+    name: 贵州生态乡村
+    group: 贵州
+    feeds: [{source: erw, id: 贵州生态乡村}, {source: guangyu, id: 贵州生态乡村频道}]
+  - id: 贵州科教健康
+    name: 贵州科教健康
+    group: 贵州
+    feeds: [{source: erw, id: 贵州科教健康}, {source: guangyu, id: 贵州科教}]
+  - id: 贵阳综合
+    name: 贵阳综合
+    group: 贵州
+    feeds: [{source: guangyu, id: 贵阳综合}]
+
+  # 云南
+  - id: 云南都市
+    name: 云南都市
+    group: 云南
+    feeds: [{source: erw, id: 云南都市}, {source: guangyu, id: 云南都市}]
+  - id: 云南娱乐
+    name: 云南娱乐
+    group: 云南
+    feeds: [{source: erw, id: 云南娱乐}, {source: guangyu, id: 云南娱乐}]
+  - id: 云南影视
+    name: 云南影视
+    group: 云南
+    feeds: [{source: erw, id: 云南影视}, {source: guangyu, id: 云南影视}]
+  - id: 云南康旅
+    name: 云南康旅
+    group: 云南
+    feeds: [{source: erw, id: 云南康旅}, {source: guangyu, id: 云南康旅}]
+  - id: 澜湄国际
+    name: 澜湄国际
+    group: 云南
+    feeds: [{source: erw, id: 澜湄国际}]
+
+  # 西藏
+  - id: 西藏藏语卫视
+    name: 西藏藏语卫视
+    group: 西藏
+    feeds: [{source: erw, id: 藏语卫视}, {source: guangyu, id: 西藏藏语卫视}]
+  - id: 西藏影视文化
+    name: 西藏影视文化
+    group: 西藏
+    feeds: [{source: erw, id: 西藏影视文化}, {source: guangyu, id: 西藏影视文化}]
+
+  # 陕西
+  - id: 农林卫视
+    name: 农林卫视
+    group: 陕西
+    feeds: [{source: erw, id: 农林卫视}, {source: guangyu, id: 农林卫视}]
+  - id: 陕西新闻资讯
+    name: 陕西新闻资讯
+    group: 陕西
+    feeds: [{source: erw, id: 陕西新闻资讯}, {source: guangyu, id: 陕西新闻}]
+  - id: 陕西都市青春
+    name: 陕西都市青春
+    group: 陕西
+    feeds: [{source: erw, id: 陕西都市青春}, {source: guangyu, id: 陕西都市}]
+  - id: 陕西银龄
+    name: 陕西银龄
+    group: 陕西
+    feeds: [{source: erw, id: 陕西银龄}, {source: guangyu, id: 陕西银龄}]
+  - id: 陕西体育休闲
+    name: 陕西体育休闲
+    group: 陕西
+    feeds: [{source: erw, id: 陕西体育休闲}, {source: guangyu, id: 陕西体育}]
+  - id: 陕西秦腔
+    name: 陕西秦腔
+    group: 陕西
+    feeds: [{source: erw, id: 陕西秦腔}, {source: guangyu, id: 陕西秦腔}]
+  - id: 陕西西部电影
+    name: 陕西西部电影
+    group: 陕西
+    feeds: [{source: guangyu, id: 陕西西部}]
+  - id: 西安新闻综合
+    name: 西安新闻综合
+    group: 陕西
+    feeds: [{source: erw, id: 西安新闻综合}, {source: guangyu, id: 西安新闻综合}]
+  - id: 西安都市
+    name: 西安都市
+    group: 陕西
+    feeds: [{source: erw, id: 西安都市}, {source: guangyu, id: 西安都市}]
+  - id: 西安影视
+    name: 西安影视
+    group: 陕西
+    feeds: [{source: erw, id: 西安影视}, {source: guangyu, id: 西安影视}]
+  - id: 西安丝路
+    name: 西安丝路
+    group: 陕西
+    feeds: [{source: erw, id: 西安丝路}, {source: guangyu, id: 西安丝路}]
+  - id: 西安移动电视
+    name: 西安移动电视
+    group: 陕西
+    feeds: [{source: guangyu, id: 西安移动电视}]
+
+  # 甘肃
+  - id: 甘肃公共应急
+    name: 甘肃公共应急
+    group: 甘肃
+    feeds: [{source: erw, id: 甘肃公共应急}, {source: guangyu, id: 甘肃公共}]
+  - id: 甘肃少儿
+    name: 甘肃少儿
+    group: 甘肃
+    feeds: [{source: erw, id: 甘肃少儿}, {source: guangyu, id: 甘肃少儿}]
+  - id: 甘肃文化影视
+    name: 甘肃文化影视
+    group: 甘肃
+    feeds: [{source: erw, id: 甘肃文化影视}, {source: guangyu, id: 甘肃文化影视}]
+  - id: 甘肃科教
+    name: 甘肃科教
+    group: 甘肃
+    feeds: [{source: erw, id: 甘肃科教}, {source: guangyu, id: 甘肃科教}]
+  - id: 兰州新闻综合
+    name: 兰州新闻综合
+    group: 甘肃
+    feeds: [{source: guangyu, id: 兰州新闻综合}]
+  - id: 兰州文旅
+    name: 兰州文旅
+    group: 甘肃
+    feeds: [{source: guangyu, id: 兰州文旅}]
+  - id: 兰州公共
+    name: 兰州公共
+    group: 甘肃
+    feeds: [{source: guangyu, id: 兰州公共}]
+  - id: 武威公共
+    name: 武威公共
+    group: 甘肃
+    feeds: [{source: guangyu, id: 武威公共频道}]
+
+  # 青海
+  - id: 安多卫视
+    name: 安多卫视
+    group: 青海
+    feeds: [{source: zsdc, id: 安多卫视}, {source: erw, id: 安多卫视}, {source: guangyu, id: 安多卫视}]
+  - id: 青海经视
+    name: 青海经视
+    group: 青海
+    feeds: [{source: erw, id: 青海经视}, {source: guangyu, id: 青海经视}]
+  - id: 青海都市
+    name: 青海都市
+    group: 青海
+    feeds: [{source: erw, id: 青海都市}, {source: guangyu, id: 青海都市}]
+  - id: 西宁综合
+    name: 西宁综合
+    group: 青海
+    feeds: [{source: guangyu, id: 西宁综合}]
+
+  # 宁夏
+  - id: 宁夏公共
+    name: 宁夏公共
+    group: 宁夏
+    feeds: [{source: erw, id: 宁夏公共}, {source: guangyu, id: 宁夏公共}]
+  - id: 宁夏文旅
+    name: 宁夏文旅
+    group: 宁夏
+    feeds: [{source: erw, id: 宁夏文旅}, {source: guangyu, id: 宁夏文旅}]
+  - id: 宁夏教育
+    name: 宁夏教育
+    group: 宁夏
+    feeds: [{source: guangyu, id: 宁夏教育}]
+  - id: 银川生活
+    name: 银川生活
+    group: 宁夏
+    feeds: [{source: guangyu, id: 银川生活}]
+
+  # 新疆
+  - id: 新疆维吾尔语新闻综合
+    name: 新疆维吾尔语新闻综合
+    group: 新疆
+    feeds: [{source: erw, id: 维吾尔语新闻综合}, {source: guangyu, id: 维吾尔语新闻综合}]
+  - id: 新疆哈萨克语新闻综合
+    name: 新疆哈萨克语新闻综合
+    group: 新疆
+    feeds: [{source: erw, id: 哈萨克语新闻综合}, {source: guangyu, id: 哈萨克语新闻综合}]
+  - id: 新疆汉语综艺
+    name: 新疆汉语综艺
+    group: 新疆
+    feeds: [{source: erw, id: 汉语综艺}, {source: guangyu, id: 新疆汉语综艺}]
+  - id: 新疆汉语影视
+    name: 新疆汉语影视
+    group: 新疆
+    feeds: [{source: guangyu, id: 新疆汉语影视}]
+  - id: 新疆维吾尔语影视
+    name: 新疆维吾尔语影视
+    group: 新疆
+    feeds: [{source: erw, id: 维吾尔语影视}, {source: guangyu, id: 维吾尔语影视}]
+  - id: 新疆体育健康
+    name: 新疆体育健康
+    group: 新疆
+    feeds: [{source: erw, id: 体育健康}]
+  - id: 乌鲁木齐都市
+    name: 乌鲁木齐都市
+    group: 新疆
+    feeds: [{source: guangyu, id: 乌鲁木齐都市}]
+
+  # 香港
+  - id: 凤凰中文
+    name: 凤凰中文
+    group: 香港
+    feeds: [{source: zsdc, id: 凤凰中文}, {source: erw, id: 凤凰中文}, {source: guangyu, id: 凤凰中文}]
+  - id: 凤凰资讯
+    name: 凤凰资讯
+    group: 香港
+    feeds: [{source: zsdc, id: 凤凰资讯}, {source: erw, id: 凤凰资讯}, {source: guangyu, id: 凤凰资讯}]
+  - id: 凤凰香港
+    name: 凤凰香港
+    group: 香港
+    feeds: [{source: erw, id: 凤凰香港}, {source: guangyu, id: 凤凰香港}]
+  - id: 翡翠台
+    name: 翡翠台
+    group: 香港
+    feeds: [{source: erw, id: 翡翠台}, {source: guangyu, id: 翡翠台}]
+  - id: 明珠台
+    name: 明珠台
+    group: 香港
+    feeds: [{source: erw, id: 明珠台}, {source: guangyu, id: 明珠台}]
+  - id: 无线新闻
+    name: 无线新闻
+    group: 香港
+    feeds: [{source: erw, id: 无线新闻}]
+  - id: RTHK31
+    name: RTHK31
+    group: 香港
+    feeds: [{source: erw, id: RTHK31}, {source: guangyu, id: RTHK31}]
+  - id: RTHK32
+    name: RTHK32
+    group: 香港
+    feeds: [{source: erw, id: RTHK32}, {source: guangyu, id: RTHK32}]
+  - id: RTHK33
+    name: RTHK33
+    group: 香港
+    feeds: [{source: erw, id: RTHK33}]
+  - id: RTHK34
+    name: RTHK34
+    group: 香港
+    feeds: [{source: erw, id: RTHK34}, {source: guangyu, id: RTHK34}]
+  - id: RTHK35
+    name: RTHK35
+    group: 香港
+    feeds: [{source: erw, id: RTHK35}]
+
+  # 澳门
+  - id: 澳视澳门
+    name: 澳视澳门
+    group: 澳门
+    feeds: [{source: erw, id: 澳视澳门}, {source: guangyu, id: 澳视澳门}]
+  - id: 澳门体育
+    name: 澳门体育
+    group: 澳门
+    feeds: [{source: guangyu, id: 澳门体育}]
+  - id: 澳门资讯
+    name: 澳门资讯
+    group: 澳门
+    feeds: [{source: guangyu, id: 澳门资讯}]
+  - id: 澳门综艺
+    name: 澳门综艺
+    group: 澳门
+    feeds: [{source: guangyu, id: 澳门综艺}]
+
+  # 台湾
+  - id: 台视
+    name: 台视
+    group: 台湾
+    feeds: [{source: erw, id: 台视}]
+  - id: 台视新闻
+    name: 台视新闻
+    group: 台湾
+    feeds: [{source: guangyu, id: 台视新闻}]
+  - id: 台视财经
+    name: 台视财经
+    group: 台湾
+    feeds: [{source: guangyu, id: 台视财经}]
+  - id: 中视
+    name: 中视
+    group: 台湾
+    feeds: [{source: erw, id: 中视}]
+  - id: 华视
+    name: 华视
+    group: 台湾
+    feeds: [{source: erw, id: 华视}]
+  - id: 民视
+    name: 民视
+    group: 台湾
+    feeds: [{source: erw, id: 民视}]
+  - id: 民视新闻台
+    name: 民视新闻台
+    group: 台湾
+    feeds: [{source: erw, id: 民视新闻台}, {source: guangyu, id: 民视新闻台}]
+  - id: 东森新闻
+    name: 东森新闻
+    group: 台湾
+    feeds: [{source: erw, id: 东森新闻}, {source: guangyu, id: 东森新闻}]
+  - id: 纬来体育台
+    name: 纬来体育台
+    group: 台湾
+    feeds: [{source: erw, id: 纬来体育台}]
+  - id: 纬来电影台
+    name: 纬来电影台
+    group: 台湾
+    feeds: [{source: erw, id: 纬来电影台}]
+  - id: 纬来综合台
+    name: 纬来综合台
+    group: 台湾
+    feeds: [{source: erw, id: 纬来综合台}]

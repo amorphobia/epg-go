@@ -54,6 +54,40 @@ func TestShanghaiLineup(t *testing.T) {
 	}
 }
 
+func TestRegionalLineup(t *testing.T) {
+	cfg, err := config.Parse(defaults)
+	if err != nil {
+		t.Fatal(err)
+	}
+	regions := make(map[string]int)
+	for _, ch := range cfg.Channels {
+		if ch.Group == "" {
+			t.Errorf("%q missing a group", ch.ID)
+		}
+		if ch.Group != "上海IPTV" && len(ch.Feeds) == 0 {
+			t.Errorf("%q missing a source", ch.ID)
+		}
+		regions[ch.Group]++
+	}
+	for _, region := range strings.Fields("北京 天津 河北 山西 内蒙古 辽宁 吉林 黑龙江 江苏 浙江 安徽 福建 江西 山东 河南 湖北 湖南 广东 广西 海南 重庆 四川 贵州 云南 西藏 陕西 甘肃 青海 宁夏 新疆 香港 澳门 台湾") {
+		if regions[region] == 0 {
+			t.Errorf("missing region %s", region)
+		}
+	}
+	erw, guangyu := cfg.Mapping("erw"), cfg.Mapping("guangyu")
+	for _, pair := range [][2]string{
+		{"南京新闻综合", "南京综合"},
+		{"第一财经", "第一财经"},
+		{"吉林都市", "吉视都市"},
+		{"钱江都市", "浙江钱江都市"},
+	} {
+		a, b := erw[pair[0]], guangyu[pair[1]]
+		if a == "" || a != b {
+			t.Errorf("%v must resolve to one channel, got %q and %q", pair, a, b)
+		}
+	}
+}
+
 func TestStandaloneConfig(t *testing.T) {
 	if _, err := config.Parse(defaults); err != nil {
 		t.Fatal(err)
