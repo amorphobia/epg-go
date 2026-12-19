@@ -15,6 +15,8 @@ const usage = `用法  epg-go [选项]
   -p, --print-config   输出内置频道 YAML 后退出
   -o, --once           采集一次后退出
   -n, --offline        仅提供本地节目单，禁用采集
+      --db-stats       查看已有数据库的空间占用和回收模式后退出
+      --vacuum         整理已有数据库并启用增量回收后退出，建议先停止服务并备份
   -h, --help           显示帮助
 
 采集代理环境变量  HTTP_PROXY、HTTPS_PROXY、NO_PROXY
@@ -23,6 +25,7 @@ const usage = `用法  epg-go [选项]
 type options struct {
 	listen, db, config               string
 	once, offline, printConfig, help bool
+	dbStats, vacuum                  bool
 }
 
 func parseOptions(args []string) (options, error) {
@@ -46,6 +49,10 @@ func parseOptions(args []string) (options, error) {
 			toggle = &opts.offline
 		case "--print-config", "-p":
 			toggle = &opts.printConfig
+		case "--db-stats":
+			toggle = &opts.dbStats
+		case "--vacuum":
+			toggle = &opts.vacuum
 		case "--help", "-h":
 			toggle = &opts.help
 		default:
@@ -75,6 +82,12 @@ func parseOptions(args []string) (options, error) {
 	}
 	if opts.once && opts.offline {
 		return opts, errors.New("--once 和 --offline 不能同时使用")
+	}
+	if opts.dbStats && opts.vacuum {
+		return opts, errors.New("--db-stats 和 --vacuum 不能同时使用")
+	}
+	if (opts.dbStats || opts.vacuum) && (opts.once || opts.offline || opts.printConfig) {
+		return opts, errors.New("数据库维护命令不能与 --once、--offline 或 --print-config 同时使用")
 	}
 	return opts, nil
 }

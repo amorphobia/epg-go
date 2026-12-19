@@ -6,6 +6,7 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"net"
 	"net/http"
@@ -17,6 +18,7 @@ import (
 
 	"epg-go/internal/collect"
 	"epg-go/internal/config"
+	"epg-go/internal/model"
 	"epg-go/internal/server"
 	"epg-go/internal/store"
 )
@@ -45,6 +47,11 @@ func run(opts options) error {
 		_, err := os.Stdout.Write(defaults)
 		return err
 	}
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	if opts.dbStats || opts.vacuum {
+		return databaseCommand(ctx, opts, os.Stdout)
+	}
 	cfg, err := loadConfig(opts.config, os.Executable)
 	if err != nil {
 		return err
@@ -54,8 +61,6 @@ func run(opts options) error {
 		return fmt.Errorf("打开数据库：%w", err)
 	}
 	defer db.Close()
-	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer cancel()
 	c := collect.New(cfg, db)
 	if opts.once {
 		return c.Refresh(ctx, time.Now())
@@ -85,6 +90,53 @@ func run(opts options) error {
 	}
 	<-done
 	return err
+}
+
+func mib(bytes int64) float64 { return float64(bytes) / (1 << 20) }
+
+func databaseCommand(ctx context.Context, opts options, out io.Writer) error {
+	if opts.vacuum {
+		before, after, err := store.Vacuum(ctx, opts.db)
+		if err != nil {
+			return fmt.Errorf("整理数据库 %s 失败：%w", opts.db, err)
+		}
+		_, err = fmt.Fprintf(out, `数据库整理完成  %s
+主库文件大小    %.2f MiB → %.2f MiB
+WAL 文件大小    %.2f MiB → %.2f MiB
+自动回收模式    %s → %s
+`, opts.db, mib(before.FileBytes), mib(after.FileBytes),
+			mib(before.WALBytes), mib(after.WALBytes), before.AutoVacuum, after.AutoVacuum)
+		return err
+	}
+
+	stats, err := store.Inspect(ctx, opts.db)
+	if err != nil {
+		return fmt.Errorf("查看数据库 %s 失败：%w", opts.db, err)
+	}
+	_, err = io.WriteString(out, statsReport(opts.db, stats))
+	return err
+}
+
+func statsReport(path string, stats store.Stats) string {
+	extra := ""
+	if !stats.LastSuccess.IsZero() {
+		extra = "上次采集成功    " + stats.LastSuccess.In(model.Zone).Format(time.DateTime) + "（北京时间）\n"
+	}
+	if stats.AutoVacuum == "NONE" {
+		extra += "如需启用增量回收，请先停止服务并备份数据库，再对该库运行 --vacuum。\n"
+	}
+	return fmt.Sprintf(`数据库路径      %s
+主库文件大小    %.2f MiB
+逻辑页面空间    %.2f MiB（%d 页）
+已用页面空间    %.2f MiB
+空闲页面空间    %.2f MiB（%d 页）
+空闲比例        %.2f%%
+WAL 文件大小    %.2f MiB
+页面大小        %d B
+自动回收模式    %s
+%s`, path, mib(stats.FileBytes), mib(stats.SizeBytes()), stats.Pages,
+		mib(stats.SizeBytes()-stats.FreeBytes()), mib(stats.FreeBytes()), stats.FreePages,
+		stats.FreePercent(), mib(stats.WALBytes), stats.PageSize, stats.AutoVacuum, extra)
 }
 
 // Resolve the executable only for automatic discovery. Explicit relative paths
