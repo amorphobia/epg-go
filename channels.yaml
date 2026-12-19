@@ -6,169 +6,477 @@ sources:
   zsdc:
     type: xmltv
     url: https://epg.zsdc.eu.org/t.xml.gz
+  erw:
+    type: xmltv
+    url: https://raw.githubusercontent.com/taksssss/tv/main/epg/erw.xml.gz
+  guangyu:
+    type: xmltv
+    url: https://raw.githubusercontent.com/sumingyd/xml/main/epg.xml.gz
 
-# 外层 id 用于订阅和历史记录，feeds 中的 id 对应上游频道名或编号。
+# id 是订阅和历史查询标识，group 可用于筛选页面和导出。
 # feeds 从左到右按优先级排列，每个频道每天只选一份节目单。
-# 暂无来源可用时可写 feeds: []，整日没有已存节目才显示 24 个“精彩节目”。
+# schedule 仅用于确认同播的频道，指向已有频道 id，不再单独采集。
+# feeds: [] 表示暂无可靠来源，整日无历史才生成 24 个占位节目。
 channels:
-  # 央视优先使用央视网，缺失时由 XMLTV 补齐。
-  - id: CCTV1
-    name: CCTV-1 综合
-    feeds: [{source: cctv, id: cctv1}, {source: zsdc, id: CCTV1}]
-  - id: CCTV2
-    name: CCTV-2 财经
-    feeds: [{source: cctv, id: cctv2}, {source: zsdc, id: CCTV2}]
-  - id: CCTV3
-    name: CCTV-3 综艺
-    feeds: [{source: cctv, id: cctv3}, {source: zsdc, id: CCTV3}]
-  - id: CCTV4
-    name: CCTV-4 中文国际（亚洲）
-    feeds: [{source: cctv, id: cctv4}, {source: zsdc, id: CCTV4}]
-  - id: CCTV5
-    name: CCTV-5 体育
-    feeds: [{source: cctv, id: cctv5}, {source: zsdc, id: CCTV5}]
-  - id: CCTV5+
-    name: CCTV-5+ 体育赛事
-    feeds: [{source: cctv, id: cctv5plus}, {source: zsdc, id: CCTV5+}]
-  - id: CCTV6
-    name: CCTV-6 电影
-    feeds: [{source: cctv, id: cctv6}, {source: zsdc, id: CCTV6}]
-  - id: CCTV7
-    name: CCTV-7 国防军事
-    feeds: [{source: cctv, id: cctv7}, {source: zsdc, id: CCTV7}]
-  - id: CCTV8
-    name: CCTV-8 电视剧
-    feeds: [{source: cctv, id: cctv8}, {source: zsdc, id: CCTV8}]
-  - id: CCTV9
-    name: CCTV-9 纪录
-    feeds: [{source: cctv, id: cctvjilu}, {source: zsdc, id: CCTV9}]
-  - id: CCTV10
-    name: CCTV-10 科教
-    feeds: [{source: cctv, id: cctv10}, {source: zsdc, id: CCTV10}]
-  - id: CCTV11
-    name: CCTV-11 戏曲
-    feeds: [{source: cctv, id: cctv11}, {source: zsdc, id: CCTV11}]
-  - id: CCTV12
-    name: CCTV-12 社会与法
-    feeds: [{source: cctv, id: cctv12}, {source: zsdc, id: CCTV12}]
-  - id: CCTV13
-    name: CCTV-13 新闻
-    feeds: [{source: cctv, id: cctv13}, {source: zsdc, id: CCTV13}]
-  - id: CCTV14
-    name: CCTV-14 少儿
-    feeds: [{source: cctv, id: cctvchild}, {source: zsdc, id: CCTV14}]
-  - id: CCTV15
-    name: CCTV-15 音乐
-    feeds: [{source: cctv, id: cctv15}, {source: zsdc, id: CCTV15}]
-  - id: CCTV16
-    name: CCTV-16 奥林匹克
-    feeds: [{source: cctv, id: cctv16}, {source: zsdc, id: CCTV16}]
-  - id: CCTV17
-    name: CCTV-17 农业农村
-    feeds: [{source: cctv, id: cctv17}, {source: zsdc, id: CCTV17}]
+  # 上海电信 113 个入口按公开清单顺序排列，含 11 个同 ID 的 4K 同播入口。
+  # https://github.com/ihipop/Shanghai-IPTV/blob/bb98bef892f29d98bde21ac44fedb82f2db8b223/tel_mu.m3u8
 
-  # 卫视优先使用 XMLTV。海南、陕西未核实到可用的央视网别名。
-  - id: 北京卫视
-    name: 北京卫视
-    feeds: [{source: zsdc, id: 北京卫视}, {source: cctv, id: btv1}]
-  - id: 天津卫视
-    name: 天津卫视
-    feeds: [{source: zsdc, id: 天津卫视}, {source: cctv, id: tianjin}]
-  - id: 河北卫视
-    name: 河北卫视
-    feeds: [{source: zsdc, id: 河北卫视}, {source: cctv, id: hebei}]
-  - id: 山西卫视
-    name: 山西卫视
-    feeds: [{source: zsdc, id: 山西卫视}, {source: cctv, id: shan1xi}]
-  - id: 内蒙古卫视
-    name: 内蒙古卫视
-    feeds: [{source: zsdc, id: 内蒙古卫视}, {source: cctv, id: neimenggu}]
-  - id: 辽宁卫视
-    name: 辽宁卫视
-    feeds: [{source: zsdc, id: 辽宁卫视}, {source: cctv, id: liaoning}]
-  - id: 吉林卫视
-    name: 吉林卫视
-    feeds: [{source: zsdc, id: 吉林卫视}, {source: cctv, id: jilin}]
-  - id: 黑龙江卫视
-    name: 黑龙江卫视
-    feeds: [{source: zsdc, id: 黑龙江卫视}, {source: cctv, id: heilongjiang}]
+  # 上海IPTV
+  - id: 上海新闻综合
+    name: 上海新闻综合
+    group: 上海IPTV
+    feeds: [{source: erw, id: 上海新闻综合}, {source: guangyu, id: 上海综合}]
   - id: 东方卫视
     name: 东方卫视
-    feeds: [{source: zsdc, id: 东方卫视}, {source: cctv, id: dongfang}]
-  - id: 江苏卫视
-    name: 江苏卫视
-    feeds: [{source: zsdc, id: 江苏卫视}, {source: cctv, id: jiangsu}]
-  - id: 浙江卫视
-    name: 浙江卫视
-    feeds: [{source: zsdc, id: 浙江卫视}, {source: cctv, id: zhejiang}]
-  - id: 安徽卫视
-    name: 安徽卫视
-    feeds: [{source: zsdc, id: 安徽卫视}, {source: cctv, id: anhui}]
-  - id: 东南卫视
-    name: 东南卫视
-    feeds: [{source: zsdc, id: 东南卫视}, {source: cctv, id: dongnan}]
-  - id: 江西卫视
-    name: 江西卫视
-    feeds: [{source: zsdc, id: 江西卫视}, {source: cctv, id: jiangxi}]
-  - id: 山东卫视
-    name: 山东卫视
-    feeds: [{source: zsdc, id: 山东卫视}, {source: cctv, id: shandong}]
-  - id: 河南卫视
-    name: 河南卫视
-    feeds: [{source: zsdc, id: 河南卫视}, {source: cctv, id: henan}]
-  - id: 湖北卫视
-    name: 湖北卫视
-    feeds: [{source: zsdc, id: 湖北卫视}, {source: cctv, id: hubei}]
-  - id: 湖南卫视
-    name: 湖南卫视
-    feeds: [{source: zsdc, id: 湖南卫视}, {source: cctv, id: hunan}]
-  - id: 广东卫视
-    name: 广东卫视
-    feeds: [{source: zsdc, id: 广东卫视}, {source: cctv, id: guangdong}]
-  - id: 深圳卫视
-    name: 深圳卫视
-    feeds: [{source: zsdc, id: 深圳卫视}, {source: cctv, id: shenzhen}]
-  - id: 广西卫视
-    name: 广西卫视
-    feeds: [{source: zsdc, id: 广西卫视}, {source: cctv, id: guangxi}]
-  - id: 海南卫视
-    name: 海南卫视
-    feeds: [{source: zsdc, id: 海南卫视}]
-  - id: 重庆卫视
-    name: 重庆卫视
-    feeds: [{source: zsdc, id: 重庆卫视}, {source: cctv, id: chongqing}]
-  - id: 四川卫视
-    name: 四川卫视
-    feeds: [{source: zsdc, id: 四川卫视}, {source: cctv, id: sichuan}]
-  - id: 贵州卫视
-    name: 贵州卫视
-    feeds: [{source: zsdc, id: 贵州卫视}, {source: cctv, id: guizhou}]
-  - id: 云南卫视
-    name: 云南卫视
-    feeds: [{source: zsdc, id: 云南卫视}, {source: cctv, id: yunnan}]
-  - id: 西藏卫视
-    name: 西藏卫视
-    feeds: [{source: zsdc, id: 西藏卫视}, {source: cctv, id: xizang}]
-  - id: 陕西卫视
-    name: 陕西卫视
-    feeds: [{source: zsdc, id: 陕西卫视}]
-  - id: 甘肃卫视
-    name: 甘肃卫视
-    feeds: [{source: zsdc, id: 甘肃卫视}, {source: cctv, id: gansu}]
-  - id: 青海卫视
-    name: 青海卫视
-    feeds: [{source: zsdc, id: 青海卫视}, {source: cctv, id: qinghai}]
-  - id: 宁夏卫视
-    name: 宁夏卫视
-    feeds: [{source: zsdc, id: 宁夏卫视}, {source: cctv, id: ningxia}]
-  - id: 新疆卫视
-    name: 新疆卫视
-    feeds: [{source: zsdc, id: 新疆卫视}, {source: cctv, id: xinjiang}]
-
-  # 其他频道目前只使用 XMLTV。
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 东方卫视}, {source: cctv, id: dongfang}, {source: erw, id: 东方卫视}, {source: guangyu, id: 东方卫视}]
+  - id: 生活时尚
+    name: 生活时尚
+    group: 上海IPTV
+    feeds: [{source: erw, id: 生活时尚}, {source: guangyu, id: 生活时尚}]
+  - id: 都市剧场
+    name: 都市剧场
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 都市剧场}, {source: erw, id: 都市剧场}, {source: guangyu, id: 都市剧场}]
+  - id: 上海都市
+    name: 上海都市
+    group: 上海IPTV
+    feeds: [{source: erw, id: 上海都市}, {source: guangyu, id: 上海都市}]
+  - id: 东方影视
+    name: 东方影视
+    group: 上海IPTV
+    feeds: [{source: erw, id: 东方影视}, {source: guangyu, id: 东方影视}]
+  - id: 五星体育
+    name: 五星体育
+    group: 上海IPTV
+    feeds: [{source: erw, id: 五星体育}, {source: guangyu, id: 五星体育}]
+  - id: 上海第一财经
+    name: 上海第一财经
+    group: 上海IPTV
+    feeds: [{source: erw, id: 第一财经}, {source: guangyu, id: 第一财经}]
+  - id: 东方财经
+    name: 东方财经
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 东方财经}, {source: erw, id: 东方财经}, {source: guangyu, id: 东方财经}]
+  - id: 上海教育
+    name: 上海教育
+    group: 上海IPTV
+    feeds: [{source: erw, id: 上海教育}, {source: guangyu, id: 上海教育}]
+  - id: CCTV1
+    name: CCTV-1 综合
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctv1}, {source: zsdc, id: CCTV1}, {source: erw, id: CCTV1}, {source: guangyu, id: CCTV1}]
+  - id: CCTV2
+    name: CCTV-2 财经
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctv2}, {source: zsdc, id: CCTV2}, {source: erw, id: CCTV2}, {source: guangyu, id: CCTV2}]
+  - id: CCTV3
+    name: CCTV-3 综艺
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctv3}, {source: zsdc, id: CCTV3}, {source: erw, id: CCTV3}, {source: guangyu, id: CCTV3}]
+  - id: CCTV4
+    name: CCTV-4 中文国际（亚洲）
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctv4}, {source: zsdc, id: CCTV4}, {source: erw, id: CCTV4}, {source: guangyu, id: CCTV4}]
+  - id: CCTV5
+    name: CCTV-5 体育
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctv5}, {source: zsdc, id: CCTV5}, {source: erw, id: CCTV5}, {source: guangyu, id: CCTV5}]
+  - id: CCTV5+
+    name: CCTV-5+ 体育赛事
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctv5plus}, {source: zsdc, id: CCTV5+}, {source: erw, id: CCTV5+}, {source: guangyu, id: CCTV5+}]
+  - id: CCTV6
+    name: CCTV-6 电影
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctv6}, {source: zsdc, id: CCTV6}, {source: erw, id: CCTV6}, {source: guangyu, id: CCTV6}]
+  - id: CCTV7
+    name: CCTV-7 国防军事
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctv7}, {source: zsdc, id: CCTV7}, {source: erw, id: CCTV7}, {source: guangyu, id: CCTV7}]
+  - id: CCTV8
+    name: CCTV-8 电视剧
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctv8}, {source: zsdc, id: CCTV8}, {source: erw, id: CCTV8}, {source: guangyu, id: CCTV8}]
+  - id: CCTV9
+    name: CCTV-9 纪录
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctvjilu}, {source: zsdc, id: CCTV9}, {source: erw, id: CCTV9}, {source: guangyu, id: CCTV9}]
+  - id: CCTV10
+    name: CCTV-10 科教
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctv10}, {source: zsdc, id: CCTV10}, {source: erw, id: CCTV10}, {source: guangyu, id: CCTV10}]
+  - id: CCTV11
+    name: CCTV-11 戏曲
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctv11}, {source: zsdc, id: CCTV11}, {source: erw, id: CCTV11}, {source: guangyu, id: CCTV11}]
+  - id: CCTV12
+    name: CCTV-12 社会与法
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctv12}, {source: zsdc, id: CCTV12}, {source: erw, id: CCTV12}, {source: guangyu, id: CCTV12}]
+  - id: CCTV13
+    name: CCTV-13 新闻
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctv13}, {source: zsdc, id: CCTV13}, {source: erw, id: CCTV13}, {source: guangyu, id: CCTV13}]
+  - id: CCTV14
+    name: CCTV-14 少儿
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctvchild}, {source: zsdc, id: CCTV14}, {source: erw, id: CCTV14}, {source: guangyu, id: CCTV14}]
+  - id: CCTV15
+    name: CCTV-15 音乐
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctv15}, {source: zsdc, id: CCTV15}, {source: erw, id: CCTV15}, {source: guangyu, id: CCTV15}]
+  - id: CCTV16
+    name: CCTV-16 奥林匹克
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctv16}, {source: zsdc, id: CCTV16}, {source: erw, id: CCTV16}, {source: guangyu, id: CCTV16}]
+  - id: CCTV17
+    name: CCTV-17 农业农村
+    group: 上海IPTV
+    feeds: [{source: cctv, id: cctv17}, {source: zsdc, id: CCTV17}, {source: erw, id: CCTV17}, {source: guangyu, id: CCTV17}]
   - id: CETV1
     name: 中国教育电视台一套
-    feeds: [{source: zsdc, id: CETV1}]
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: CETV1}, {source: erw, id: CETV1}, {source: guangyu, id: 中国教育1}]
+  - id: CETV2
+    name: CETV2
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: CETV2}, {source: erw, id: CETV2}, {source: guangyu, id: 中国教育2}]
+  - id: CETV4
+    name: CETV4
+    group: 上海IPTV
+    feeds: [{source: erw, id: CETV4}, {source: guangyu, id: 中国教育4}]
+  - id: CETV早期教育
+    name: CETV早期教育
+    group: 上海IPTV
+    feeds: [{source: erw, id: 早期教育}, {source: guangyu, id: CETV早期教育}]
+  - id: CGTN
+    name: CGTN 英语
+    group: 上海IPTV
+    schedule: CGTN英语
+  - id: 安徽卫视
+    name: 安徽卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 安徽卫视}, {source: cctv, id: anhui}, {source: erw, id: 安徽卫视}, {source: guangyu, id: 安徽卫视}]
+  - id: 北京卫视
+    name: 北京卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 北京卫视}, {source: cctv, id: btv1}, {source: erw, id: 北京卫视}, {source: guangyu, id: 北京卫视}]
+  - id: 兵团卫视
+    name: 兵团卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 兵团卫视}, {source: erw, id: 兵团卫视}, {source: guangyu, id: 兵团卫视}]
+  - id: 东南卫视
+    name: 东南卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 东南卫视}, {source: cctv, id: dongnan}, {source: erw, id: 东南卫视}, {source: guangyu, id: 东南卫视}]
+  - id: 甘肃卫视
+    name: 甘肃卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 甘肃卫视}, {source: cctv, id: gansu}, {source: erw, id: 甘肃卫视}, {source: guangyu, id: 甘肃卫视}]
+  - id: 广东卫视
+    name: 广东卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 广东卫视}, {source: cctv, id: guangdong}, {source: erw, id: 广东卫视}, {source: guangyu, id: 广东卫视}]
+  - id: 广西卫视
+    name: 广西卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 广西卫视}, {source: cctv, id: guangxi}, {source: erw, id: 广西卫视}, {source: guangyu, id: 广西卫视}]
+  - id: 贵州卫视
+    name: 贵州卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 贵州卫视}, {source: cctv, id: guizhou}, {source: erw, id: 贵州卫视}, {source: guangyu, id: 贵州卫视}]
+  - id: 海南卫视
+    name: 海南卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 海南卫视}, {source: erw, id: 海南卫视}, {source: guangyu, id: 海南卫视}]
+  - id: 河北卫视
+    name: 河北卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 河北卫视}, {source: cctv, id: hebei}, {source: erw, id: 河北卫视}, {source: guangyu, id: 河北卫视}]
+  - id: 河南卫视
+    name: 河南卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 河南卫视}, {source: cctv, id: henan}, {source: erw, id: 河南卫视}, {source: guangyu, id: 河南卫视}]
+  - id: 黑龙江卫视
+    name: 黑龙江卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 黑龙江卫视}, {source: cctv, id: heilongjiang}, {source: erw, id: 黑龙江卫视}, {source: guangyu, id: 黑龙江卫视}]
+  - id: 湖北卫视
+    name: 湖北卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 湖北卫视}, {source: cctv, id: hubei}, {source: erw, id: 湖北卫视}, {source: guangyu, id: 湖北卫视}]
+  - id: 湖南卫视
+    name: 湖南卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 湖南卫视}, {source: cctv, id: hunan}, {source: erw, id: 湖南卫视}, {source: guangyu, id: 湖南卫视}]
+  - id: 吉林卫视
+    name: 吉林卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 吉林卫视}, {source: cctv, id: jilin}, {source: erw, id: 吉林卫视}, {source: guangyu, id: 吉林卫视}]
+  - id: 江苏卫视
+    name: 江苏卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 江苏卫视}, {source: cctv, id: jiangsu}, {source: erw, id: 江苏卫视}, {source: guangyu, id: 江苏卫视}]
+  - id: 江西卫视
+    name: 江西卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 江西卫视}, {source: cctv, id: jiangxi}, {source: erw, id: 江西卫视}, {source: guangyu, id: 江西卫视}]
+  - id: 辽宁卫视
+    name: 辽宁卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 辽宁卫视}, {source: cctv, id: liaoning}, {source: erw, id: 辽宁卫视}, {source: guangyu, id: 辽宁卫视}]
+  - id: 内蒙古卫视
+    name: 内蒙古卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 内蒙古卫视}, {source: cctv, id: neimenggu}, {source: erw, id: 内蒙古卫视}, {source: guangyu, id: 内蒙古卫视}]
+  - id: 宁夏卫视
+    name: 宁夏卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 宁夏卫视}, {source: cctv, id: ningxia}, {source: erw, id: 宁夏卫视}, {source: guangyu, id: 宁夏卫视}]
+  - id: 青海卫视
+    name: 青海卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 青海卫视}, {source: cctv, id: qinghai}, {source: erw, id: 青海卫视}, {source: guangyu, id: 青海卫视}]
+  - id: 三沙卫视
+    name: 三沙卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 三沙卫视}, {source: erw, id: 三沙卫视}, {source: guangyu, id: 三沙卫视}]
+  - id: 山东卫视
+    name: 山东卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 山东卫视}, {source: cctv, id: shandong}, {source: erw, id: 山东卫视}, {source: guangyu, id: 山东卫视}]
+  - id: 山西卫视
+    name: 山西卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 山西卫视}, {source: cctv, id: shan1xi}, {source: erw, id: 山西卫视}, {source: guangyu, id: 山西卫视}]
+  - id: 陕西卫视
+    name: 陕西卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 陕西卫视}, {source: erw, id: 陕西卫视}, {source: guangyu, id: 陕西卫视}]
+  - id: 深圳卫视
+    name: 深圳卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 深圳卫视}, {source: cctv, id: shenzhen}, {source: erw, id: 深圳卫视}, {source: guangyu, id: 深圳卫视}]
+  - id: 四川卫视
+    name: 四川卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 四川卫视}, {source: cctv, id: sichuan}, {source: erw, id: 四川卫视}, {source: guangyu, id: 四川卫视}]
+  - id: 天津卫视
+    name: 天津卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 天津卫视}, {source: cctv, id: tianjin}, {source: erw, id: 天津卫视}, {source: guangyu, id: 天津卫视}]
+  - id: 西藏卫视
+    name: 西藏卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 西藏卫视}, {source: cctv, id: xizang}, {source: erw, id: 西藏卫视}, {source: guangyu, id: 西藏卫视}]
+  - id: 新疆卫视
+    name: 新疆卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 新疆卫视}, {source: cctv, id: xinjiang}, {source: erw, id: 新疆卫视}, {source: guangyu, id: 新疆卫视}]
+  - id: 延边卫视
+    name: 延边卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 延边卫视}, {source: erw, id: 延边卫视}, {source: guangyu, id: 延边卫视}]
+  - id: 云南卫视
+    name: 云南卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 云南卫视}, {source: cctv, id: yunnan}, {source: erw, id: 云南卫视}, {source: guangyu, id: 云南卫视}]
+  - id: 浙江卫视
+    name: 浙江卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 浙江卫视}, {source: cctv, id: zhejiang}, {source: erw, id: 浙江卫视}, {source: guangyu, id: 浙江卫视}]
+  - id: 重庆卫视
+    name: 重庆卫视
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 重庆卫视}, {source: cctv, id: chongqing}, {source: erw, id: 重庆卫视}, {source: guangyu, id: 重庆卫视}]
+  - id: 欢笑剧场
+    name: 欢笑剧场
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 欢笑剧场}, {source: guangyu, id: 欢笑剧场}]
+  - id: 金鹰纪实
+    name: 金鹰纪实
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 金鹰纪实}, {source: erw, id: 金鹰纪实}, {source: guangyu, id: 金鹰纪实}]
+  - id: 乐游
+    name: 乐游
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 乐游}, {source: erw, id: 乐游}, {source: guangyu, id: 乐游}]
+  - id: 茶频道
+    name: 茶频道
+    group: 上海IPTV
+    feeds: []
+  - id: 家庭理财
+    name: 家庭理财
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 家庭理财}, {source: guangyu, id: 家庭理财}]
+  - id: 财富天下
+    name: 财富天下
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 财富天下}, {source: erw, id: 财富天下}, {source: guangyu, id: 财富天下}]
+  - id: 法治天地
+    name: 法治天地
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 法治天地}, {source: erw, id: 法治天地}, {source: guangyu, id: 法治天地}]
+  - id: 快乐垂钓
+    name: 快乐垂钓
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 快乐垂钓}, {source: erw, id: 快乐垂钓}, {source: guangyu, id: 快乐垂钓}]
+  - id: 游戏风云
+    name: 游戏风云
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 游戏风云}, {source: erw, id: 游戏风云}, {source: guangyu, id: 游戏风云}]
+  - id: BesTV电影介绍
+    name: BesTV电影介绍
+    group: 上海IPTV
+    feeds: []
+  - id: IPTV测试
+    name: IPTV测试
+    group: 上海IPTV
+    feeds: []
+  - id: CHC动作电影
+    name: CHC动作电影
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: CHC动作电影}, {source: erw, id: CHC动作电影}, {source: guangyu, id: CHC动作电影}]
+  - id: CHC家庭影院
+    name: CHC家庭影院
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: CHC家庭影院}, {source: erw, id: CHC家庭影院}, {source: guangyu, id: CHC家庭影院}]
+  - id: CHC影迷电影
+    name: CHC影迷电影
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: CHC影迷电影}, {source: erw, id: CHC影迷电影}, {source: guangyu, id: CHC影迷电影}]
+  - id: 兵器科技
+    name: 兵器科技
+    group: 上海IPTV
+    feeds: [{source: erw, id: 兵器科技}, {source: guangyu, id: CCTV兵器科技}]
+  - id: 第一剧场
+    name: 第一剧场
+    group: 上海IPTV
+    feeds: [{source: erw, id: 第一剧场}, {source: guangyu, id: CCTV第一剧场}]
+  - id: 风云剧场
+    name: 风云剧场
+    group: 上海IPTV
+    feeds: [{source: erw, id: 风云剧场}, {source: guangyu, id: CCTV风云剧场}]
+  - id: 风云音乐
+    name: 风云音乐
+    group: 上海IPTV
+    feeds: [{source: erw, id: 风云音乐}, {source: guangyu, id: CCTV风云音乐}]
+  - id: 风云足球
+    name: 风云足球
+    group: 上海IPTV
+    feeds: [{source: erw, id: 风云足球}, {source: guangyu, id: CCTV风云足球}]
+  - id: 高尔夫网球
+    name: 高尔夫网球
+    group: 上海IPTV
+    feeds: [{source: erw, id: 高尔夫网球}, {source: guangyu, id: CCTV高尔夫网球}]
+  - id: 怀旧剧场
+    name: 怀旧剧场
+    group: 上海IPTV
+    feeds: [{source: erw, id: 怀旧剧场}, {source: guangyu, id: CCTV怀旧剧场}]
+  - id: 女性时尚
+    name: 女性时尚
+    group: 上海IPTV
+    feeds: [{source: erw, id: 女性时尚}, {source: guangyu, id: CCTV女性时尚}]
+  - id: 世界地理
+    name: 世界地理
+    group: 上海IPTV
+    feeds: [{source: erw, id: 世界地理}, {source: guangyu, id: CCTV世界地理}]
+  - id: 文化精品
+    name: 文化精品
+    group: 上海IPTV
+    feeds: [{source: erw, id: 央视文化精品}, {source: guangyu, id: CCTV央视文化精品}]
+  - id: 央视台球
+    name: 央视台球
+    group: 上海IPTV
+    feeds: [{source: erw, id: 央视台球}, {source: guangyu, id: CCTV央视台球}]
+  - id: 金色学堂
+    name: 金色学堂
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 金色学堂}, {source: erw, id: 金色学堂}, {source: guangyu, id: 金色学堂}]
+  - id: 动漫秀场
+    name: 动漫秀场
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 动漫秀场}, {source: erw, id: 动漫秀场}, {source: guangyu, id: 动漫秀场}]
+  - id: 哈哈炫动
+    name: 哈哈炫动
+    group: 上海IPTV
+    feeds: [{source: erw, id: 哈哈炫动}, {source: guangyu, id: 哈哈炫动}]
+  - id: 嘉佳卡通
+    name: 嘉佳卡通
+    group: 上海IPTV
+    feeds: [{source: erw, id: 嘉佳卡通}]
+  - id: 金鹰卡通
+    name: 金鹰卡通
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 金鹰卡通}, {source: erw, id: 金鹰卡通}, {source: guangyu, id: 金鹰卡通}]
+  - id: 卡酷少儿
+    name: 卡酷少儿
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: 卡酷少儿}, {source: erw, id: 卡酷少儿}]
+  - id: 东方卫视4K
+    name: 东方卫视「4K」
+    group: 上海IPTV
+    schedule: 东方卫视
+  - id: 欢笑剧场4K
+    name: 欢笑剧场「4K」
+    group: 上海IPTV
+    schedule: 欢笑剧场
+  - id: BesTV电影
+    name: BesTV电影「4K」
+    group: 上海IPTV
+    feeds: []
+  - id: BesTV记录
+    name: BesTV记录「4K」
+    group: 上海IPTV
+    feeds: []
+  - id: CCTV164K
+    name: CCTV16「4K」
+    group: 上海IPTV
+    schedule: CCTV16
+  - id: CCTV4K
+    name: CCTV4K
+    group: 上海IPTV
+    feeds: [{source: zsdc, id: CCTV4K}, {source: erw, id: CCTV4K}, {source: guangyu, id: CCTV4K}]
+  - id: 北京卫视4K
+    name: 北京卫视「4K」
+    group: 上海IPTV
+    schedule: 北京卫视
+  - id: 广东卫视4K
+    name: 广东卫视「4K」
+    group: 上海IPTV
+    schedule: 广东卫视
+  - id: 湖南卫视4K
+    name: 湖南卫视「4K」
+    group: 上海IPTV
+    schedule: 湖南卫视
+  - id: 江苏卫视4K
+    name: 江苏卫视「4K」
+    group: 上海IPTV
+    schedule: 江苏卫视
+  - id: 山东卫视4K
+    name: 山东卫视「4K」
+    group: 上海IPTV
+    schedule: 山东卫视
+  - id: 深圳卫视4K
+    name: 深圳卫视「4K」
+    group: 上海IPTV
+    schedule: 深圳卫视
+  - id: 四川卫视4K
+    name: 四川卫视「4K」
+    group: 上海IPTV
+    schedule: 四川卫视
+  - id: 浙江卫视4K
+    name: 浙江卫视「4K」
+    group: 上海IPTV
+    schedule: 浙江卫视
+  - id: BesTV动画
+    name: BesTV动画「4K」
+    group: 上海IPTV
+    feeds: []
+
+  # 央视其他
   - id: CGTN英语
     name: CGTN 英语
-    feeds: [{source: zsdc, id: CGTN英语}]
+    group: 央视其他
+    feeds: [{source: zsdc, id: CGTN英语}, {source: erw, id: CGTN}, {source: guangyu, id: CGTN}]

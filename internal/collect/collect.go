@@ -70,7 +70,8 @@ func (c *Collector) Refresh(ctx context.Context, now time.Time) error {
 			var err error
 			switch kind {
 			case "xmltv":
-				err = download(ctx, c.client, source.URL, 128<<20, func(r io.Reader) error {
+				// A national multi-day feed can exceed 110 MiB before parsing.
+				err = download(ctx, c.client, source.URL, 192<<20, func(r io.Reader) error {
 					var parseErr error
 					raw, parseErr = xmltv.Parse(r, mapping, model.Zone, from, until)
 					return parseErr

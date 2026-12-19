@@ -38,7 +38,8 @@ func TestUpstreamPlaceholdersCannotHideUsableFeed(t *testing.T) {
 		}
 		return 1
 	}
-	for _, title := range []string{" 暂无导播信息 ", "暂无节目单", "暂无节目信息", "精彩节目"} {
+	for _, title := range []string{" 暂无导播信息 ", "暂无节目单", "暂无节目信息", "精彩节目", "精彩呈现",
+		"精彩节目-暂未提供节目预告", "頻道尚未提供當日節目表", "本台全日24小時為你送上精彩節目"} {
 		g := make(Guide)
 		g.Add("a", map[string][]Programme{"tv": {{Start: day, Stop: until, Title: title}}}, day, until, rank)
 		if len(g) != 0 {

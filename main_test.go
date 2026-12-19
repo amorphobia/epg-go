@@ -3,10 +3,56 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"epg-go/internal/config"
 )
+
+// The Shanghai playlist repeats eleven tvg-ids for 4K lines. They need distinct
+// export IDs, while the original tvg-ids must continue to resolve as before.
+func TestShanghaiLineup(t *testing.T) {
+	cfg, err := config.Parse(defaults)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := make(map[string]string)
+	schedules := make(map[string]bool)
+	for i, ch := range cfg.Channels {
+		if ch.Group != "上海IPTV" {
+			continue
+		}
+		if i != len(lines) {
+			t.Fatalf("Shanghai lineup interrupted before %s", ch.ID)
+		}
+		lines[ch.ID] = ch.ScheduleID()
+		schedules[ch.ScheduleID()] = true
+	}
+	if len(lines) != 113 || len(schedules) != 102 {
+		t.Fatalf("Shanghai: %d entries, %d schedules", len(lines), len(schedules))
+	}
+	for _, id := range strings.Fields("东方卫视 欢笑剧场 CCTV16 北京卫视 广东卫视 湖南卫视 江苏卫视 山东卫视 深圳卫视 四川卫视 浙江卫视") {
+		if lines[id] != id || lines[id+"4K"] != id {
+			t.Errorf("incorrect simulcast for %s", id)
+		}
+	}
+	if lines["CCTV4K"] != "CCTV4K" || lines["CGTN"] != "CGTN英语" {
+		t.Fatal("lost the independent CCTV4K channel or existing CGTN history")
+	}
+	for _, tt := range []struct{ source, upstream, id string }{
+		{"erw", "上海新闻综合", "上海新闻综合"},
+		{"guangyu", "上海综合", "上海新闻综合"},
+		{"erw", "第一财经", "上海第一财经"},
+		{"erw", "央视文化精品", "文化精品"},
+		{"guangyu", "中国教育4", "CETV4"},
+		{"zsdc", "CGTN英语", "CGTN英语"},
+		{"cctv", "cctvjilu", "CCTV9"},
+	} {
+		if got := cfg.Mapping(tt.source)[tt.upstream]; got != tt.id {
+			t.Errorf("%s/%s mapped to %q, want %q", tt.source, tt.upstream, got, tt.id)
+		}
+	}
+}
 
 func TestStandaloneConfig(t *testing.T) {
 	if _, err := config.Parse(defaults); err != nil {

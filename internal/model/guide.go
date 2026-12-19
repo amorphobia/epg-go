@@ -66,7 +66,11 @@ func (g Guide) Add(source string, raw map[string][]Programme, from, until time.T
 			// Some feeds publish their own full-day placeholders. They must
 			// not outrank a real schedule or inflate the coverage report.
 			switch p.Title {
-			case "", "暂无导播信息", "暂无节目单", "暂无节目信息", "精彩节目":
+			case "", "暂无导播信息", "暂无节目单", "暂无节目信息", "精彩节目", "精彩呈现",
+				"精彩节目-暂未提供节目预告", "頻道尚未提供當日節目表":
+				continue
+			}
+			if strings.HasSuffix(p.Title, "全日24小時為你送上精彩節目") {
 				continue
 			}
 			if p.Stop.Sub(p.Start) > 24*time.Hour {
