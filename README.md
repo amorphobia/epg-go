@@ -21,7 +21,20 @@ chmod +x ./epg-go-linux-amd64
 
 打开 [覆盖率页面](http://127.0.0.1:8899/)。服务先开始监听，随后在后台采集。空库第一次启动时，页面可能短暂显示无数据。IPTV 播放器的 EPG 地址可填 `http://服务器地址:8899/epg.xml.gz`，播放列表的 `tvg-id` 填 [channels.yaml](channels.yaml) 中的外层 `id`。
 
-默认监听 `:8899` 的全部网络接口，只提供只读 HTTP 接口，无内置认证。只在本机使用时可指定 `--listen 127.0.0.1:8899`。用 Ctrl+C 停止，重启会继续使用原库。
+默认监听 `:8899` 的全部网络接口，只提供只读 HTTP 接口，无内置认证。只在本机使用时可指定 `--listen 127.0.0.1:8899`。用 Ctrl+C 停止。
+
+## 数据目录
+
+默认配置和数据库都位于**启动进程的工作目录**下。比如在 `C:\EPG` 中运行 `.\bin\epg-go-windows-amd64.exe`，程序使用以下路径。
+
+| 路径 | 用途 |
+| --- | --- |
+| `data/channels.yaml` | 可选的频道配置。文件不存在时使用内置配置，不会自动写出 YAML |
+| `data/epg.db` | SQLite 数据库。首次启动服务或运行 `--once` 时自动创建缺失的 `data` 目录和数据库 |
+
+使用 Scoop 时，如果要持久化安装目录下的 `data`，请让启动脚本先切换到安装目录，再运行程序。计划任务或系统服务也应固定工作目录。换一个工作目录启动，程序会使用另一套配置和数据库。
+
+升级后不会自动查找或迁移旧路径的文件。要沿用原配置和节目历史，可停服后将它们放到上述位置，也可以用 `--config` 和 `--db` 指定原路径。SQLite 使用 WAL，移动数据库时请一并保留同名的 `-wal` 和 `-shm` 文件（如有）。只让一个进程负责同一数据库的采集。
 
 ## 启动参数
 
@@ -30,8 +43,8 @@ chmod +x ./epg-go-linux-amd64
 | 长参数 | 短参数 | 用途 |
 | --- | --- | --- |
 | `--listen ADDR` | `-l` | HTTP 监听地址及端口，默认 `:8899` |
-| `--db FILE` | `-d` | SQLite 文件，默认 `epg.db`。父目录须已存在且可写 |
-| `--config FILE` | `-c` | 指定频道 YAML，优先于可执行文件旁的配置 |
+| `--db FILE` | `-d` | SQLite 文件，默认 `data/epg.db`。自定义路径的父目录须已存在且可写 |
+| `--config FILE` | `-c` | 指定频道 YAML，优先于 `data/channels.yaml` |
 | `--print-config` | `-p` | 向标准输出写入内置 YAML 后退出，不读取外部配置 |
 | `--once` | `-o` | 采集一轮后退出，不启动 HTTP。已配置采集但所有源均无可用节目时退出码非零 |
 | `--offline` | `-n` | 仅用本地数据库提供查询，不联网、不启动定时采集。不能与 `--once` 同用 |
@@ -41,7 +54,7 @@ chmod +x ./epg-go-linux-amd64
 
 带值的参数支持空格和等号，例如 `--config channels.local.yaml`、`-c channels.local.yaml` 和 `--config=channels.local.yaml`。文件名以连字符开头时使用等号或加上目录前缀。
 
-`--config` 和 `--db` 显式给出的相对路径，以及默认的 `epg.db`，都从进程的**工作目录**解析。在 Windows 计划任务或系统服务中，建议为数据库指定绝对路径。只让一个进程负责同一数据库的采集。SQLite 使用 WAL，复制数据库前先停止服务，或用 SQLite 备份接口。
+`--config` 和 `--db` 分别覆盖各自的默认路径。显式指定的相对路径从工作目录解析，不会额外加上 `data/` 前缀。
 
 ## 采集代理
 
@@ -127,14 +140,17 @@ JSON 结构示例，示意只有一段真实节目的日期
 分发时只需提供可执行文件。启动时按以下顺序选择一份配置，外部配置完整替代内置配置，彼此不合并。
 
 1. 指定了 `--config FILE` 或 `-c FILE` 时，只读取指定文件。文件不存在、不可读或校验失败都会报错退出。
-2. 省略该参数时，读取**可执行文件同目录**的 `channels.yaml`。文件存在但不可读或校验失败时也会报错退出。
-3. 同目录没有 `channels.yaml` 时，使用构建时内置的默认配置。
+2. 省略该参数时，读取工作目录下的 `data/channels.yaml`。文件存在但不可读或校验失败时也会报错退出。
+3. `data/channels.yaml` 不存在时，使用构建时内置的默认配置。
 
-例如，从仓库根目录运行 `.\bin\epg-go-windows-amd64.exe` 会自动查找 `.\bin\channels.yaml`。若原来把配置放在工作目录，请将它移到可执行文件旁，或显式指定 `--config .\channels.yaml`。修改配置后需重启。不要把私有 URL 写入准备分发的内置文件。
+首次自定义频道时，可以把内置配置导出到 `data`，编辑后启动。已有配置时跳过导出，修改后重启服务。仓库根目录的 `channels.yaml` 用于编译，请勿在其中写入私有 URL。
 
 ```powershell
-.\bin\epg-go-windows-amd64.exe --print-config | Set-Content -Encoding utf8 channels.local.yaml
-.\bin\epg-go-windows-amd64.exe --config channels.local.yaml
+New-Item -ItemType Directory -Force -Path .\data | Out-Null
+if (-not (Test-Path -LiteralPath .\data\channels.yaml)) {
+    .\bin\epg-go-windows-amd64.exe --print-config | Set-Content -Encoding utf8 .\data\channels.yaml
+}
+.\bin\epg-go-windows-amd64.exe
 ```
 
 升级时保留了原有 52 个频道的 ID 和来源顺序，原 SQLite 库可继续使用。上海清单的 `CGTN` 复用 `CGTN英语` 的历史。使用自定义配置时，可用 `--print-config` 将新版内置配置导出到新文件，再合并自己的设置。以下为配置片段。
@@ -188,7 +204,7 @@ channels:
 ### 查看空间和采集状态
 
 ```powershell
-.\bin\epg-go-windows-amd64.exe --db-stats --db .\epg.db
+.\bin\epg-go-windows-amd64.exe --db-stats
 ```
 
 - **主库文件大小、WAL 文件大小** 是磁盘上的文件长度。逻辑页面空间等于总页数乘以页面大小，包含尚未从 WAL 写回主库的变更，因此可能与主库文件大小不同。
@@ -212,13 +228,13 @@ channels:
 建议先停止服务并备份数据库，确认有充足的临时磁盘空间。[SQLite VACUUM](https://www.sqlite.org/lang_vacuum.html) 会重建库，最多可能需要相当于原库大小两倍的额外可用空间。整理期间会产生集中读写，适合在空闲时手动执行。
 
 ```powershell
-.\bin\epg-go-windows-amd64.exe --vacuum --db .\epg.db
-.\bin\epg-go-windows-amd64.exe --db-stats --db .\epg.db
+.\bin\epg-go-windows-amd64.exe --vacuum
+.\bin\epg-go-windows-amd64.exe --db-stats
 ```
 
 整理会保留已有节目，完成后回收模式应为 `INCREMENTAL`。命令本身不会按日期删除记录。自动回收只分批处理空闲页，不会自动执行完整整理。
 
-两个维护命令都支持 `--db` 或 `-d`，省略时选择工作目录的 `epg.db`。命令不加载频道配置、不采集、不启动 HTTP。指定文件不存在或节目单表结构不匹配时会报错，不创建新库。两个命令不能同时使用，也不能与 `--once`、`--offline` 或 `--print-config` 组合。
+两个维护命令都支持 `--db` 或 `-d`，省略时选择工作目录下的 `data/epg.db`。命令不加载频道配置、不采集、不启动 HTTP。指定文件不存在或节目单表结构不匹配时会报错，不创建目录或新库。两个命令不能同时使用，也不能与 `--once`、`--offline` 或 `--print-config` 组合。
 
 ## 构建与验证
 

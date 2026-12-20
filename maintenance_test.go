@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -78,5 +80,59 @@ func TestDatabaseCommands(t *testing.T) {
 		if _, err := os.Stat(path); !os.IsNotExist(err) {
 			t.Errorf("maintenance should not create %s", path)
 		}
+	}
+}
+
+func TestDefaultDatabasePath(t *testing.T) {
+	work := t.TempDir()
+	t.Chdir(work)
+	if err := os.WriteFile("local.yaml", []byte("channels: [{id: local, name: Test}]"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	invoke := func(args ...string) error {
+		t.Helper()
+		opts, err := parseOptions(args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return run(opts)
+	}
+
+	// Even a valid database at the old location must be ignored by default.
+	if err := invoke("--once", "-c", "local.yaml", "-d", "epg.db"); err != nil {
+		t.Fatal(err)
+	}
+	before, err := os.ReadFile("epg.db")
+	if err != nil {
+		t.Fatal(err)
+	}
+	commands := []string{"--db-stats", "--vacuum"}
+	for _, name := range commands {
+		if err := invoke(name); err == nil {
+			t.Fatalf("%s used the old database", name)
+		}
+	}
+	if _, err := os.Stat("data"); !os.IsNotExist(err) {
+		t.Fatal("an explicit database or maintenance command created data/")
+	}
+	if err := invoke("--once", "-c", "local.yaml"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.Inspect(t.Context(), filepath.Join("data", "epg.db")); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range commands {
+		if err := invoke(name); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+	}
+	if after, err := os.ReadFile("epg.db"); err != nil || !bytes.Equal(before, after) {
+		t.Fatalf("old database changed or disappeared: %v", err)
+	}
+
+	// A launcher can spell the default path with a leading ./ on either OS.
+	t.Chdir(t.TempDir())
+	if err := invoke("--once", "-c", filepath.Join(work, "local.yaml"), "-d", "./data/epg.db"); err != nil {
+		t.Fatal(err)
 	}
 }

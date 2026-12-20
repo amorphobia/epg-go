@@ -26,6 +26,10 @@ import (
 //go:embed channels.yaml
 var defaults []byte
 
+const dataDir = "data"
+
+var defaultDBPath = filepath.Join(dataDir, "epg.db")
+
 func main() {
 	opts, err := parseOptions(os.Args[1:])
 	if err != nil {
@@ -52,9 +56,14 @@ func run(opts options) error {
 	if opts.dbStats || opts.vacuum {
 		return databaseCommand(ctx, opts, os.Stdout)
 	}
-	cfg, err := loadConfig(opts.config, os.Executable)
+	cfg, err := loadConfig(opts.config)
 	if err != nil {
 		return err
+	}
+	if filepath.Clean(opts.db) == defaultDBPath {
+		if err := os.MkdirAll(dataDir, 0o700); err != nil {
+			return fmt.Errorf("创建数据目录失败：%w", err)
+		}
 	}
 	db, err := store.Open(opts.db)
 	if err != nil {
@@ -139,16 +148,10 @@ WAL 文件大小    %.2f MiB
 		stats.FreePercent(), mib(stats.WALBytes), stats.PageSize, stats.AutoVacuum, extra)
 }
 
-// Resolve the executable only for automatic discovery. Explicit relative paths
-// keep their usual meaning relative to the process working directory.
-func loadConfig(path string, executable func() (string, error)) (*config.Config, error) {
+func loadConfig(path string) (*config.Config, error) {
 	automatic := path == ""
 	if automatic {
-		exe, err := executable()
-		if err != nil {
-			return nil, fmt.Errorf("无法定位可执行文件：%w", err)
-		}
-		path = filepath.Join(filepath.Dir(exe), "channels.yaml")
+		path = filepath.Join(dataDir, "channels.yaml")
 	}
 	data, err := os.ReadFile(path)
 	if automatic && errors.Is(err, os.ErrNotExist) {

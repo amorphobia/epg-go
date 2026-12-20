@@ -10,8 +10,8 @@ import (
 const usage = `用法  epg-go [选项]
 
   -l, --listen ADDR    HTTP 监听地址，默认 :8899
-  -d, --db FILE        SQLite 文件，默认工作目录下的 epg.db
-  -c, --config FILE    指定频道 YAML，省略时先查可执行文件同目录的 channels.yaml，再用内置配置
+  -d, --db FILE        SQLite 文件，默认工作目录下的 data/epg.db
+  -c, --config FILE    指定频道 YAML，省略时先查工作目录下的 data/channels.yaml，再用内置配置
   -p, --print-config   输出内置频道 YAML 后退出
   -o, --once           采集一次后退出
   -n, --offline        仅提供本地节目单，禁用采集
@@ -29,7 +29,7 @@ type options struct {
 }
 
 func parseOptions(args []string) (options, error) {
-	opts := options{listen: ":8899", db: "epg.db"}
+	opts := options{listen: ":8899", db: defaultDBPath}
 	for len(args) > 0 {
 		name, value, inline := strings.Cut(args[0], "=")
 		args = args[1:]

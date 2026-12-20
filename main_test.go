@@ -91,9 +91,7 @@ func TestRegionalLineup(t *testing.T) {
 
 func TestConfigPrecedence(t *testing.T) {
 	t.Chdir(t.TempDir())
-	bin := t.TempDir()
-	exe := func() (string, error) { return filepath.Join(bin, "epg-go"), nil }
-	sidecar := filepath.Join(bin, "channels.yaml")
+	autoPath := filepath.Join("data", "channels.yaml")
 	write := func(path, data string) {
 		t.Helper()
 		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
@@ -102,7 +100,7 @@ func TestConfigPrecedence(t *testing.T) {
 	}
 	check := func(path, id string) {
 		t.Helper()
-		cfg, err := loadConfig(path, exe)
+		cfg, err := loadConfig(path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -112,46 +110,53 @@ func TestConfigPrecedence(t *testing.T) {
 	}
 
 	write("channels.yaml", "channels: [{id: cwd, name: Test}]")
-	cfg, err := loadConfig("", exe)
+	cfg, err := loadConfig("")
 	if err != nil || len(cfg.Channels) < 113 || cfg.Channels[0].ID != "上海新闻综合" {
-		t.Fatalf("expected embedded lineup, ignoring working directory: %v", err)
+		t.Fatalf("expected embedded lineup, ignoring root channels.yaml: %v", err)
 	}
-	write(sidecar, "channels: [{id: adjacent, name: Test}]")
-	check("", "adjacent")
+	if _, err := loadConfig(autoPath); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("explicit missing config silently ignored: %v", err)
+	}
+	if err := os.Mkdir("data", 0o700); err != nil {
+		t.Fatal(err)
+	}
+	write(autoPath, "channels: [{id: data, name: Test}]")
+	check("", "data")
 	check("channels.yaml", "cwd")
 	other := filepath.Join(t.TempDir(), "自定义 频道.yaml")
 	write(other, "channels: [{id: explicit, name: Test}]")
 	check(other, "explicit")
-	if _, err := loadConfig("missing.yaml", exe); !errors.Is(err, os.ErrNotExist) {
+	if _, err := loadConfig("missing.yaml"); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("explicit path silently ignored: %v", err)
 	}
 	write(other, "channels: []")
-	if _, err := loadConfig(other, exe); err == nil || !strings.Contains(err.Error(), other) {
+	if _, err := loadConfig(other); err == nil || !strings.Contains(err.Error(), other) {
 		t.Fatalf("expected invalid explicit file error, got %v", err)
 	}
-	write(sidecar, "bad: [")
-	if _, err := loadConfig("", exe); err == nil || !strings.Contains(err.Error(), sidecar) {
-		t.Fatalf("expected invalid adjacent file error, got %v", err)
+	write(autoPath, "bad: [")
+	if _, err := loadConfig(""); err == nil || !strings.Contains(err.Error(), autoPath) {
+		t.Fatalf("expected invalid data config error, got %v", err)
 	}
 	check("channels.yaml", "cwd")
 }
 
 func TestOptions(t *testing.T) {
+	db := filepath.Join("data", "epg.db")
 	for _, tt := range []struct {
 		args []string
 		want options
 	}{
-		{nil, options{listen: ":8899", db: "epg.db"}},
+		{nil, options{listen: ":8899", db: db}},
 		{[]string{"--config", "a.yaml", "--listen=:1234", "--db", "a.db", "--once"},
 			options{config: "a.yaml", listen: ":1234", db: "a.db", once: true}},
 		{[]string{"-c=a.yaml", "-l", ":1234", "-d", "a.db", "-o"},
 			options{config: "a.yaml", listen: ":1234", db: "a.db", once: true}},
 		{[]string{"-c", "a.yaml", "--listen", ":1234", "-d=a.db", "--offline", "--once=false"},
 			options{config: "a.yaml", listen: ":1234", db: "a.db", offline: true}},
-		{[]string{"--offline"}, options{listen: ":8899", db: "epg.db", offline: true}},
-		{[]string{"-n"}, options{listen: ":8899", db: "epg.db", offline: true}},
-		{[]string{"--print-config"}, options{listen: ":8899", db: "epg.db", printConfig: true}},
-		{[]string{"-p"}, options{listen: ":8899", db: "epg.db", printConfig: true}},
+		{[]string{"--offline"}, options{listen: ":8899", db: db, offline: true}},
+		{[]string{"-n"}, options{listen: ":8899", db: db, offline: true}},
+		{[]string{"--print-config"}, options{listen: ":8899", db: db, printConfig: true}},
+		{[]string{"-p"}, options{listen: ":8899", db: db, printConfig: true}},
 	} {
 		got, err := parseOptions(tt.args)
 		if err != nil || got != tt.want {
