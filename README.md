@@ -50,7 +50,10 @@ chmod +x ./epg-go-linux-amd64
 | `--offline` | `-n` | 仅用本地数据库提供查询，不联网、不启动定时采集。不能与 `--once` 同用 |
 | `--db-stats` | — | 只读查看已有节目单库的空间、回收模式和最近成功采集时间后退出 |
 | `--vacuum` | — | 完整整理已有节目单库并启用增量回收，输出整理前后的大小和模式后退出 |
+| `--version` | `-v` | 向标准输出写入一行版本号后退出，不读取配置、不打开数据库、不启动服务 |
 | `--help` | `-h` | 显示帮助后退出 |
+
+运行 `.\bin\epg-go-windows-amd64.exe -v` 或 `./epg-go-linux-amd64 --version` 即可查看版本。正式版输出完整标签名（如 `v0.1.1`），`master` 预发布版输出 `latest-` 加提交号的前 7 位（如 `latest-7341d7e`），本地构建默认输出 `dev`。
 
 带值的参数支持空格和等号，例如 `--config channels.local.yaml`、`-c channels.local.yaml` 和 `--config=channels.local.yaml`。文件名以连字符开头时使用等号或加上目录前缀。
 
@@ -254,7 +257,7 @@ go vet ./...
 | Linux amd64 | `epg-go-linux-amd64` |
 | Linux arm64 | `epg-go-linux-arm64` |
 
-可用 `-Targets 'windows/amd64'` 选定目标。amd64 仍使用 `GOAMD64=v2`，仅支持 v1 的处理器需要另行编译。也可以直接用 Go 工具链交叉构建。
+可用 `-Targets 'windows/amd64'` 选定目标。需要写入自定义版本号时，运行 `.\scripts\build.ps1 -Version 'dev-test'`。脚本通过 Go 链接参数 `-X main.version=dev-test` 写入版本号。amd64 仍使用 `GOAMD64=v2`，仅支持 v1 的处理器需要另行编译。也可以直接用 Go 工具链交叉构建。
 
 ```sh
 CGO_ENABLED=0 GOOS=windows GOARCH=amd64 GOAMD64=v2 go build -trimpath -ldflags="-s -w" -o bin/epg-go-windows-amd64.exe .
@@ -266,7 +269,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o bin
 
 ## GitHub Actions 自动发布
 
-[发布工作流](.github/workflows/release.yml) 先运行 Go 测试、`go vet` 和时间轴测试，再调用 `scripts/build.ps1`。三个平台均构建成功且 SHA-256 校验通过后，发布可执行文件和 `SHA256SUMS`。
+[发布工作流](.github/workflows/release.yml) 先运行 Go 测试、`go vet` 和时间轴测试，再根据标签或提交号生成版本号，调用 `scripts/build.ps1` 写入三个平台的可执行文件。CI 会在 Linux amd64 上运行 `--version` 和 `-v`，任意一项输出与预期不符就停止发布。通过版本和 SHA-256 校验后发布可执行文件和 `SHA256SUMS`。
 
 | 推送目标 | 发布行为 |
 | --- | --- |

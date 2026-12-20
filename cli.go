@@ -17,15 +17,17 @@ const usage = `用法  epg-go [选项]
   -n, --offline        仅提供本地节目单，禁用采集
       --db-stats       查看已有数据库的空间占用和回收模式后退出
       --vacuum         整理已有数据库并启用增量回收后退出，建议先停止服务并备份
+  -v, --version        输出版本号后退出
   -h, --help           显示帮助
 
 采集代理环境变量  HTTP_PROXY、HTTPS_PROXY、NO_PROXY
 `
 
 type options struct {
-	listen, db, config               string
-	once, offline, printConfig, help bool
-	dbStats, vacuum                  bool
+	listen, db, config         string
+	once, offline, printConfig bool
+	version, help              bool
+	dbStats, vacuum            bool
 }
 
 func parseOptions(args []string) (options, error) {
@@ -53,6 +55,8 @@ func parseOptions(args []string) (options, error) {
 			toggle = &opts.dbStats
 		case "--vacuum":
 			toggle = &opts.vacuum
+		case "--version", "-v":
+			toggle = &opts.version
 		case "--help", "-h":
 			toggle = &opts.help
 		default:

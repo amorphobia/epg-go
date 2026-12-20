@@ -31,7 +31,19 @@ jobs:
 
       - name: Build native executables
         shell: pwsh
-        run: ./scripts/build.ps1
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $env:GITHUB_REF_NAME
+          } else {
+            "latest-$($env:GITHUB_SHA.Substring(0, 7))"
+          }
+          ./scripts/build.ps1 -Version $version
+          foreach ($flag in '--version', '-v') {
+            $actual = ./bin/epg-go-linux-amd64 $flag
+            if ($LASTEXITCODE -ne 0 -or "$actual" -cne $version) {
+              throw "$flag returned '$actual', expected '$version'"
+            }
+          }
 
       - name: Generate checksums
         working-directory: bin

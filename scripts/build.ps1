@@ -2,7 +2,9 @@
 [CmdletBinding()]
 param(
     [ValidateSet('windows/amd64', 'linux/amd64', 'linux/arm64', 'darwin/arm64', 'darwin/amd64')]
-    [string[]]$Targets = @('windows/amd64', 'linux/amd64', 'linux/arm64')
+    [string[]]$Targets = @('windows/amd64', 'linux/amd64', 'linux/arm64'),
+    [ValidatePattern('\A[A-Za-z0-9][A-Za-z0-9._+-]*\z')]
+    [string]$Version = 'dev'
 )
 $ErrorActionPreference = 'Stop'
 $Saved = @{}
@@ -18,8 +20,8 @@ try {
         $Name = "epg-go-$env:GOOS-$env:GOARCH"
         if ($env:GOOS -eq 'windows') { $Name += '.exe' }
         $Output = Join-Path 'bin' $Name
-        Write-Output "Building $Output"
-        go build -trimpath -ldflags="-s -w" -o $Output .
+        Write-Output "Building $Output ($Version)"
+        go build -trimpath -ldflags="-s -w -X main.version=$Version" -o $Output .
         if ($LASTEXITCODE -ne 0) { throw "Build failed for $Target" }
     }
 } finally {

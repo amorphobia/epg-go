@@ -23,7 +23,7 @@ func TestDatabaseOptions(t *testing.T) {
 			}
 		}
 	}
-	for _, args := range [][]string{{"--db-stats", "--vacuum"}, {"-db-stats"}, {"-vacuum"}, {"-v"}} {
+	for _, args := range [][]string{{"--db-stats", "--vacuum"}, {"-db-stats"}, {"-vacuum"}} {
 		if _, err := parseOptions(args); err == nil {
 			t.Errorf("accepted %q", args)
 		}

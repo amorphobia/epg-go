@@ -26,6 +26,9 @@ import (
 //go:embed channels.yaml
 var defaults []byte
 
+// Release builds set this with -ldflags "-X main.version=...".
+var version = "dev"
+
 const dataDir = "data"
 
 var defaultDBPath = filepath.Join(dataDir, "epg.db")
@@ -39,6 +42,10 @@ func main() {
 	}
 	if opts.help {
 		fmt.Print(usage)
+		return
+	}
+	if opts.version {
+		fmt.Println(version)
 		return
 	}
 	if err := run(opts); err != nil {

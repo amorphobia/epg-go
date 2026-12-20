@@ -157,6 +157,8 @@ func TestOptions(t *testing.T) {
 		{[]string{"-n"}, options{listen: ":8899", db: db, offline: true}},
 		{[]string{"--print-config"}, options{listen: ":8899", db: db, printConfig: true}},
 		{[]string{"-p"}, options{listen: ":8899", db: db, printConfig: true}},
+		{[]string{"--version"}, options{listen: ":8899", db: db, version: true}},
+		{[]string{"-v"}, options{listen: ":8899", db: db, version: true}},
 	} {
 		got, err := parseOptions(tt.args)
 		if err != nil || got != tt.want {
@@ -172,7 +174,7 @@ func TestOptions(t *testing.T) {
 		{"-n", "--once"}, {"--offline", "-o"}, {"--config"}, {"--config="},
 		{"-c", " "}, {"--db", "--once"}, {"-o=bad"}, {"--unknown"}, {"unexpected"},
 		{"-config", "a.yaml"}, {"-listen=:8899"}, {"-db", "test.db"}, {"-print-config"},
-		{"-offline"}, {"-once"}, {"-help"},
+		{"-offline"}, {"-once"}, {"-help"}, {"-version"}, {"--v"},
 		{"--c", "a.yaml"}, {"--l=:8899"}, {"--d", "test.db"}, {"--p"}, {"--o"}, {"--n"}, {"--h"},
 	} {
 		if _, err := parseOptions(args); err == nil {
