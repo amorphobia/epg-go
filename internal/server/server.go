@@ -35,6 +35,7 @@ func (h *handler) routes() http.Handler {
 	mux.HandleFunc("GET /epg.xml.gz", h.export)
 	mux.HandleFunc("GET /epg/{file}", h.export)
 	mux.HandleFunc("GET /api/epg", h.export)
+	mux.HandleFunc("GET /api/search", h.search)
 	return mux
 }
 

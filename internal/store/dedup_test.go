@@ -43,10 +43,10 @@ func TestSaveSkipsUnchangedProgrammes(t *testing.T) {
 		source, title string
 		writes        int64
 	}{
-		{"backup", "初稿", 1},
+		{"backup", "初稿", 2}, // The schedule and its title index entry.
 		{"backup", "初稿", 0},
-		{"backup", "修正", 1},  // Same coverage, different content.
-		{"primary", "修正", 1}, // Same content, preferred source.
+		{"backup", "修正", 3},  // Update day, remove old title and insert correction.
+		{"primary", "修正", 1}, // Same content, only source changes.
 		{"backup", "初稿", 0},
 		{"primary", "修正", 0},
 	} {

@@ -50,6 +50,9 @@ func Open(path string) (*Store, error) {
 			key TEXT PRIMARY KEY,
 			value INTEGER NOT NULL
 		) WITHOUT ROWID;`)
+	if err == nil {
+		err = initSearch(db)
+	}
 	if err != nil {
 		db.Close()
 		return nil, err
@@ -112,8 +115,18 @@ func (s *Store) Save(ctx context.Context, now time.Time, g model.Guide, priority
 		if err != nil {
 			return err
 		}
-		if _, err := put.ExecContext(ctx, k.Date.Unix(), k.Channel, d.Source, int64(coverage/time.Second), now.Unix(), string(data)); err != nil {
+		res, err := put.ExecContext(ctx, k.Date.Unix(), k.Channel, d.Source, int64(coverage/time.Second), now.Unix(), string(data))
+		if err != nil {
 			return err
+		}
+		changed, err := res.RowsAffected()
+		if err != nil {
+			return err
+		}
+		if changed != 0 {
+			if err := indexDay(ctx, tx, k.Date.Unix(), k.Channel, d.Programmes); err != nil {
+				return err
+			}
 		}
 	}
 	return tx.Commit()
