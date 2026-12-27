@@ -1,5 +1,6 @@
 import {beijingNow, makeSchedule, percent} from './schedule.mjs'
 import {showDay, selectChannel, jumpToNow} from './timeline.mjs'
+import {createSearch} from './search.mjs'
 
 const table = document.querySelector('#coverage table')
 const rows = Array.from(table.tBodies[0].rows)
@@ -8,6 +9,7 @@ const statusFilter = document.querySelector('.filters select')
 const grid = document.querySelector('.grid')
 const coverage = document.querySelector('#coverage')
 const timeline = document.querySelector('#timeline')
+const searchPanel = document.querySelector('#search')
 const day = document.querySelector('#day')
 const channel = document.querySelector('#channel')
 const request = document.querySelector('#request')
@@ -17,6 +19,8 @@ const views = document.querySelector('.views')
 const today = day.value
 const group = document.querySelector('#groups select')
 const selectedGroup = group?.value
+const coverageDates = Array.from(day.options, option => option.value)
+const finder = createSearch(coverageDates, channel.options, selectedGroup, hit => navigate('#timeline', {hit}))
 
 group?.addEventListener('change', () => {
   const url = new URL(location.href)
@@ -45,7 +49,7 @@ function filter() {
 }
 
 function cell(row) {
-  return row.cells[day.selectedIndex + 1].querySelector('button')
+  return row.cells[coverageDates.indexOf(day.value) + 1].querySelector('button')
 }
 
 // A refresh may have completed since the HTML was rendered. Keep the current
@@ -69,6 +73,8 @@ function updateColumn(channels) {
 
 function revealCell() {
   filter()
+  table.querySelector('[aria-current]')?.removeAttribute('aria-current')
+  if (!coverageDates.includes(day.value)) return
   const row = rows.find(row => row.dataset.channel === channel.value)
   if (!row) return
   if (row.hidden) {
@@ -76,7 +82,6 @@ function revealCell() {
     statusFilter.value = 'all'
     filter()
   }
-  table.querySelector('[aria-current]')?.removeAttribute('aria-current')
   const target = cell(row)
   target.setAttribute('aria-current', 'true')
   const bounds = target.getBoundingClientRect()
@@ -91,6 +96,7 @@ function revealCell() {
 
 let pending
 let locateGap = false
+let focusSecond
 
 async function loadDay() {
   pending?.abort()
@@ -115,11 +121,12 @@ async function loadDay() {
       channels.set(id, {id, name, ...makeSchedule(days[0])})
     }
     if (rows.some(row => !channels.has(row.dataset.channel))) throw new Error('Channel configuration changed')
-    updateColumn(channels)
+    if (coverageDates.includes(date)) updateColumn(channels)
     request.hidden = true
     schedule.hidden = false
-    showDay(channels, date, channel.value, locateGap)
+    showDay(channels, date, channel.value, locateGap, focusSecond)
     locateGap = false
+    focusSecond = undefined
   } catch (error) {
     if (controller !== pending) return
     console.error('读取节目单失败', error)
@@ -133,52 +140,76 @@ async function loadDay() {
   }
 }
 
-function setView(inTimeline) {
-  coverage.hidden = inTimeline
-  timeline.hidden = !inTimeline
+function setView() {
+  const view = location.hash === '#timeline' ? timeline :
+    location.hash.split('?')[0] === '#search' ? searchPanel : coverage
+  const wasTimeline = !timeline.hidden
+  if (!searchPanel.hidden) finder.leave()
+  for (const panel of [coverage, timeline, searchPanel]) panel.hidden = panel !== view
   for (const button of views.querySelectorAll('button')) {
-    button.setAttribute('aria-pressed', button.getAttribute('aria-controls') === (inTimeline ? 'timeline' : 'coverage'))
+    button.setAttribute('aria-pressed', button.getAttribute('aria-controls') === view.id)
   }
-  const heading = inTimeline ? '节目时间轴' : '节目单覆盖率'
+  const heading = view === timeline ? '节目时间轴' : view === searchPanel ? '节目搜索' : '节目单覆盖率'
   document.querySelector('h1').textContent = heading
   document.title = heading + ' · EPG Go'
-  if (inTimeline) {
+  if (view === timeline) {
+    const hit = history.state?.hit
+    document.querySelector('#back-search').hidden = !hit
+    focusSecond = hit?.second
+    if (hit) {
+      day.querySelector('[data-extra]')?.remove()
+      if (!coverageDates.includes(hit.date)) {
+        const extra = new Option(hit.date.slice(5).replace('-', '/') + ' · 搜索', hit.date)
+        extra.dataset.extra = ''
+        day.add(extra)
+      }
+      day.value = hit.date
+      channel.value = hit.id
+    }
     loadDay()
   } else {
     pending?.abort()
     pending = null
-    revealCell()
+    locateGap = false
+    if (view === searchPanel) finder.open()
+    else if (wasTimeline) revealCell()
   }
 }
 
-function navigate(inTimeline) {
-  if (coverage.hidden === inTimeline) return
-  history.pushState(null, '', inTimeline ? '#timeline' : location.pathname + location.search)
-  setView(inTimeline)
+function navigate(hash, state = null) {
+  history.pushState(state, '', hash || location.pathname + location.search)
+  setView()
 }
 
 table.addEventListener('click', event => {
   const button = event.target.closest('td button')
   if (!button) return
   channel.value = button.closest('tr').dataset.channel
-  day.selectedIndex = button.parentElement.cellIndex - 1
+  day.value = coverageDates[button.parentElement.cellIndex - 1]
   locateGap = true
-  navigate(true)
+  navigate('#timeline')
 })
 views.addEventListener('click', event => {
   const button = event.target.closest('button')
-  if (!button) return
-  locateGap = false
-  navigate(button.getAttribute('aria-controls') === 'timeline')
+  if (!button || button.getAttribute('aria-pressed') === 'true') return
+  const target = button.getAttribute('aria-controls')
+  navigate(target === 'timeline' ? '#timeline' : target === 'search' ? finder.hash : '')
 })
-window.addEventListener('popstate', () => setView(location.hash === '#timeline'))
+window.addEventListener('popstate', setView)
+document.querySelector('#back-search').addEventListener('click', () => history.back())
+document.querySelector('#same-title').addEventListener('click', () => {
+  const q = document.querySelector('#title').textContent
+  navigate('#search?' + new URLSearchParams({q, exact: '1'}))
+})
 search.addEventListener('input', filter)
 statusFilter.addEventListener('change', filter)
 day.addEventListener('change', () => {
   locateGap = false
+  focusSecond = undefined
   loadDay()
 })
 channel.addEventListener('change', () => {
+  focusSecond = undefined
   if (!schedule.hidden) selectChannel(channel.value)
 })
 retry.addEventListener('click', loadDay)
@@ -186,6 +217,7 @@ document.querySelector('.ep-jump').addEventListener('click', () => {
   const change = day.value !== today || schedule.hidden
   day.value = today
   locateGap = false
+  focusSecond = undefined
   jumpToNow()
   if (change) loadDay()
 })
@@ -194,7 +226,7 @@ document.querySelector('.filters').hidden = false
 document.querySelector('#hint').hidden = false
 views.hidden = false
 grid.scrollLeft = grid.scrollWidth
-if (location.hash === '#timeline') setView(true)
+if (location.hash) setView()
 
 // The coverage table and its eight date options are rendered by the server.
 const openedOn = beijingNow().date

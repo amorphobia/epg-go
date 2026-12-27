@@ -1,6 +1,33 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {beijingNow, clock, duration, makeSchedule, percent} from './assets/schedule.mjs'
+import {broadcastTime, highlighted, searchDates, searchParams} from './assets/search.mjs'
+
+test('search starts with all statuses in the same eight days as coverage', () => {
+  const days = ['2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29',
+    '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']
+  const dates = searchDates(days)
+  assert.equal(dates.get(''), '八天 · 12/26–01/02')
+  assert.equal(dates.get('20261231'), '12/31 · 昨天')
+  assert.equal(dates.get('20270101'), '01/01 · 今天')
+  assert.equal(dates.get('20270102'), '01/02 · 明天')
+  assert.equal([...dates.keys()].filter(k => k.length === 8).length, 38)
+  assert.ok(dates.has('20261202') && dates.has('20270108'))
+  const query = {q: ' 航拍 四川 ', dates: '', status: 'all'}
+  assert.deepEqual(Object.fromEntries(searchParams(query)), {q: '航拍 四川'})
+  assert.deepEqual(Object.fromEntries(searchParams({...query, status: 'past'})), {q: '航拍 四川', status: 'past'})
+  assert.deepEqual(Object.fromEntries(searchParams({...query, ch: 'tv+', exact: true, dates: '20261231'})),
+    {q: '航拍 四川', ch: 'tv+', exact: '1', from: '20261231', to: '20261231'})
+  assert.equal(searchParams({...query, dates: '20270101:20270108'}).get('to'), '20270108')
+})
+
+test('search highlights literal words and locates midnight broadcasts in Beijing', () => {
+  assert.deepEqual(highlighted('C++ [A] <&>', 'c++ [a]', false), ['', 'C++', ' ', '[A]', ' <&>'])
+  assert.deepEqual(highlighted('航拍中国·四川', '四川 航拍', false), ['', '航拍', '中国·', '四川', ''])
+  assert.deepEqual(broadcastTime({start: '2026-12-31T15:59:45Z', stop: '2026-12-31T16:00:00Z'}),
+    {date: '2026-12-31', second: 86385, range: '23:59:45–24:00'})
+  assert.equal(broadcastTime({start: '2027-01-01T00:00:00+08:00', stop: '2027-01-01T01:00:00+08:00'}).second, 0)
+})
 
 test('Beijing date changes at 16:00 UTC, irrespective of browser time zone', () => {
   const midnight = Date.parse('2026-12-31T16:00:00Z')

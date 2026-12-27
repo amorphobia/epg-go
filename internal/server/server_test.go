@@ -200,7 +200,7 @@ func TestDateRangeAndErrors(t *testing.T) {
 
 func TestDashboardAssets(t *testing.T) {
 	h := fixture(t)
-	for _, name := range []string{"dashboard.css", "timeline.css", "dashboard.mjs", "timeline.mjs", "schedule.mjs"} {
+	for _, name := range []string{"dashboard.css", "timeline.css", "search.css", "dashboard.mjs", "timeline.mjs", "schedule.mjs", "search.mjs"} {
 		w := request(h, "/assets/"+name)
 		mime := "text/javascript"
 		if strings.HasSuffix(name, ".css") {

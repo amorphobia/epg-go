@@ -1,0 +1,40 @@
+{{define "search"}}
+<div id="search" hidden>
+  <section aria-label="按节目名称搜索">
+    <form id="programme-form" role="search" autocomplete="off">
+      <div class="search-fields">
+        <label class="programme-keyword">
+          {{template "magnifier"}}
+          <input type="search" name="q" aria-label="搜索节目名称" placeholder="输入节目名，多个关键词用空格分隔" maxlength="512">
+        </label>
+        <select name="ch" aria-label="限定频道"><option value="">全部频道</option></select>
+        <select name="dates" aria-label="播出日期"><option value="">八天</option></select>
+      </div>
+      <div class="search-options">
+        <div role="group" aria-label="播出状态">
+          <button type="button" data-status="all" aria-pressed="true">全部场次</button>
+          <button type="button" data-status="live" aria-pressed="false">正在播</button>
+          <button type="button" data-status="upcoming" aria-pressed="false">待播</button>
+          <button type="button" data-status="past" aria-pressed="false">已播</button>
+        </div>
+        <label><input type="checkbox" name="exact">完整标题</label>
+        <span id="search-count" role="status"></span>
+      </div>
+    </form>
+    <div id="matches" aria-label="匹配场次">
+      <div id="search-list"></div>
+      <div id="search-notice" role="status"></div>
+      <button type="button" id="search-more" hidden>加载更多</button>
+    </div>
+  </section>
+  <p class="note">默认搜索过去六天、今天和明天的真实节目，按北京时间显示。已播场次按结束时间从近到远排列，能否回看取决于 IPTV 服务。</p>
+  <template id="search-hit">
+    <button type="button" class="search-hit" aria-controls="timeline">
+      <span class="hit-when"><strong></strong><span></span></span>
+      <span class="hit-programme"><strong></strong><span></span></span>
+      <span class="hit-state"></span>
+      {{template "right"}}
+    </button>
+  </template>
+</div>
+{{end}}

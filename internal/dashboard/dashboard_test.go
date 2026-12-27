@@ -57,6 +57,8 @@ func TestRender(t *testing.T) {
 		`href="/epg.xml"`, `href="/epg.json"`, page.Updated, "test-1", "&lt;script&gt;",
 		`href="/epg.xml.gz"`, `data-channel="test-1"`, `value="2026-01-01" selected`,
 		`aria-controls="timeline"`, `id="timeline"`, `src="/assets/dashboard.mjs"`,
+		`aria-controls="search"`, `id="search"`, `id="same-title"`, `id="back-search"`,
+		`data-status="all" aria-pressed="true"`, `data-status="past"`, `href="/assets/search.css"`,
 		`datetime="2025-12-26">12/26`, "周五", "今天", "明天",
 		`datetime="2026-01-02">01/02`, "A&amp;B", "19 个节目", "覆盖 720 分钟",
 		"100%", "50%", "无真实节目",

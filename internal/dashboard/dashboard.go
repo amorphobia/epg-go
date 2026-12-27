@@ -60,7 +60,7 @@ func weekday(d time.Time) string {
 	return [...]string{"周日", "周一", "周二", "周三", "周四", "周五", "周六"}[d.Weekday()]
 }
 
-//go:embed index.html timeline.html assets/*.css assets/*.mjs
+//go:embed *.html assets/*.css assets/*.mjs
 var assets embed.FS
 
 // ServeAsset serves the built-in dashboard without a filesystem dependency.
@@ -82,7 +82,7 @@ func ServeAsset(w http.ResponseWriter, r *http.Request) {
 var report = template.Must(template.New("index.html").Funcs(template.FuncMap{
 	"date":    dateLabel,
 	"weekday": weekday,
-}).ParseFS(assets, "index.html", "timeline.html"))
+}).ParseFS(assets, "*.html"))
 
 func Render(w io.Writer, data Page) error {
 	return report.Execute(w, data)

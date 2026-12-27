@@ -24,7 +24,7 @@ function center(second) {
   return Math.max(0, Math.min(start, dayEnd - span))
 }
 
-export function showDay(data, day, id, locateGap) {
+export function showDay(data, day, id, locateGap, focusSecond) {
   now = beijingNow()
   if (from === undefined) from = center(now.second)
   const resume = !locateGap && date === day && channel?.id === id && overlaps(selected)
@@ -33,7 +33,12 @@ export function showDay(data, day, id, locateGap) {
   date = day
   const gap = locateGap && channel.items.find(p => p.kind === 'gap')
   if (gap) from = center((gap.start + gap.end) / 2)
-  selected = gap || at(resume ? Math.max(from, selected.start) : focalTime())
+  if (focusSecond !== undefined) {
+    selected = at(focusSecond)
+    from = center((selected.start + selected.end) / 2)
+  } else {
+    selected = gap || at(resume ? Math.max(from, selected.start) : focalTime())
+  }
   render(true)
 }
 
@@ -188,6 +193,7 @@ function detail() {
   const p = selected
   const state = status(p)
   find('#title').textContent = p.title
+  find('#same-title').hidden = p.kind !== 'show' || Array.from(p.title).length > 512
   const tag = find('.ep-tag')
   tag.textContent = labels[state]
   tag.className = 'ep-tag is-' + state
