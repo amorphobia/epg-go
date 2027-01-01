@@ -312,7 +312,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o bin
 
 ## GitHub Actions 自动发布
 
-[发布工作流](.github/workflows/release.yml) 先运行 Go 测试、`go vet` 和时间轴测试，再根据标签或提交号生成版本号，调用 `scripts/build.ps1` 写入三个平台的可执行文件。CI 会在 Linux amd64 上运行 `--version` 和 `-v`，任意一项输出与预期不符就停止发布。通过版本和 SHA-256 校验后发布可执行文件和 `SHA256SUMS`。
+[发布工作流](.github/workflows/release.yml) 先运行 Go 测试、`go vet` 和时间轴测试，再根据标签或提交号生成版本号，调用 `scripts/build.ps1` 写入三个平台的可执行文件。CI 会在 Linux amd64 上运行 `--version` 和 `-v`，任意一项输出与预期不符就停止发布。`latest` 预发布版和正式版均附带三个可执行文件、对应提交的默认频道配置 `channels.yaml` 和 `SHA256SUMS`。发布前会校验三个可执行文件和配置文件的 SHA-256。
 
 | 推送目标 | 发布行为 |
 | --- | --- |
@@ -326,6 +326,6 @@ git tag -a v0.1.0 -m "v0.1.0"
 git push origin v0.1.0
 ```
 
-固定下载地址使用 `releases/download/latest/文件名`，例如 [Windows amd64](https://github.com/amorphobia/epg-go/releases/download/latest/epg-go-windows-amd64.exe)、[Linux amd64](https://github.com/amorphobia/epg-go/releases/download/latest/epg-go-linux-amd64)、[Linux arm64](https://github.com/amorphobia/epg-go/releases/download/latest/epg-go-linux-arm64)。需要固定版本时，把路径中的 `latest` 换为已发布的版本号。
+固定下载地址使用 `releases/download/latest/文件名`，例如 [Windows amd64](https://github.com/amorphobia/epg-go/releases/download/latest/epg-go-windows-amd64.exe)、[Linux amd64](https://github.com/amorphobia/epg-go/releases/download/latest/epg-go-linux-amd64)、[Linux arm64](https://github.com/amorphobia/epg-go/releases/download/latest/epg-go-linux-arm64)、[channels.yaml](https://github.com/amorphobia/epg-go/releases/download/latest/channels.yaml)。需要固定版本时，把路径中的 `latest` 换为对应的版本号。
 
 工作流使用 GitHub 自带的 `GITHUB_TOKEN`，仅发布任务请求 `contents: write`。仓库规则需允许更新 `latest` 标签及其 Release 附件。若启用了不可变发布，滚动更新会受限。若上传中断，可在 Actions 中重跑该次发布任务。

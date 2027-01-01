@@ -45,9 +45,11 @@ jobs:
             }
           }
 
-      - name: Generate checksums
+      - name: Prepare release assets and checksums
         working-directory: bin
-        run: sha256sum epg-go-windows-amd64.exe epg-go-linux-amd64 epg-go-linux-arm64 > SHA256SUMS
+        run: |
+          cp ../channels.yaml channels.yaml
+          sha256sum epg-go-windows-amd64.exe epg-go-linux-amd64 epg-go-linux-arm64 channels.yaml > SHA256SUMS
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -56,6 +58,7 @@ jobs:
             bin/epg-go-windows-amd64.exe
             bin/epg-go-linux-amd64
             bin/epg-go-linux-arm64
+            bin/channels.yaml
             bin/SHA256SUMS
           if-no-files-found: error
           retention-days: 7
@@ -84,7 +87,7 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum --check SHA256SUMS
-          assets=(epg-go-windows-amd64.exe epg-go-linux-amd64 epg-go-linux-arm64 SHA256SUMS)
+          assets=(epg-go-windows-amd64.exe epg-go-linux-amd64 epg-go-linux-arm64 channels.yaml SHA256SUMS)
 
           if [[ "$GITHUB_REF" == refs/heads/master ]]; then
             tag=latest
