@@ -31,9 +31,9 @@ channels:
     group: 上海IPTV
     feeds: [{source: zsdc, id: 东方卫视}, {source: cctv, id: dongfang}, {source: erw, id: 东方卫视}, {source: guangyu, id: 东方卫视}]
   - id: 生活时尚
-    name: 生活时尚
+    name: 智力体育
     group: 上海IPTV
-    feeds: [{source: erw, id: 生活时尚}, {source: guangyu, id: 生活时尚}]
+    feeds: [{source: erw, id: 智力体育}, {source: guangyu, id: 生活时尚}]
   - id: 都市剧场
     name: 都市剧场
     group: 上海IPTV
@@ -291,9 +291,9 @@ channels:
     group: 上海IPTV
     feeds: [{source: zsdc, id: 重庆卫视}, {source: cctv, id: chongqing}, {source: erw, id: 重庆卫视}, {source: guangyu, id: 重庆卫视}]
   - id: 欢笑剧场
-    name: 欢笑剧场
+    name: 多彩文体
     group: 上海IPTV
-    feeds: [{source: zsdc, id: 欢笑剧场}, {source: guangyu, id: 欢笑剧场}]
+    feeds: [{source: erw, id: 多彩文体}, {source: zsdc, id: 欢笑剧场}, {source: guangyu, id: 欢笑剧场}]
   - id: 金鹰纪实
     name: 金鹰纪实
     group: 上海IPTV
@@ -419,7 +419,7 @@ channels:
     group: 上海IPTV
     schedule: 东方卫视
   - id: 欢笑剧场4K
-    name: 欢笑剧场「4K」
+    name: 多彩文体「4K」
     group: 上海IPTV
     schedule: 欢笑剧场
   - id: BesTV电影

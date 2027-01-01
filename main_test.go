@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -17,7 +18,7 @@ func TestShanghaiLineup(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	lines := make(map[string]string)
+	lines := make(map[string]config.Channel)
 	schedules := make(map[string]bool)
 	for i, ch := range cfg.Channels {
 		if ch.Group != "上海IPTV" {
@@ -26,19 +27,39 @@ func TestShanghaiLineup(t *testing.T) {
 		if i != len(lines) {
 			t.Fatalf("Shanghai lineup interrupted before %s", ch.ID)
 		}
-		lines[ch.ID] = ch.ScheduleID()
+		lines[ch.ID] = ch
 		schedules[ch.ScheduleID()] = true
 	}
 	if len(lines) != 113 || len(schedules) != 102 {
 		t.Fatalf("Shanghai: %d entries, %d schedules", len(lines), len(schedules))
 	}
 	for _, id := range strings.Fields("东方卫视 欢笑剧场 CCTV16 北京卫视 广东卫视 湖南卫视 江苏卫视 山东卫视 深圳卫视 四川卫视 浙江卫视") {
-		if lines[id] != id || lines[id+"4K"] != id {
+		if lines[id].ScheduleID() != id || lines[id+"4K"].ScheduleID() != id {
 			t.Errorf("incorrect simulcast for %s", id)
 		}
 	}
-	if lines["CCTV4K"] != "CCTV4K" || lines["CGTN"] != "CGTN英语" {
+	if lines["CCTV4K"].ScheduleID() != "CCTV4K" || lines["CGTN"].ScheduleID() != "CGTN英语" {
 		t.Fatal("lost the independent CCTV4K channel or existing CGTN history")
+	}
+	for _, want := range []config.Channel{
+		{ID: "生活时尚", Name: "智力体育", Feeds: []config.Feed{
+			{Source: "erw", ID: "智力体育"},
+			{Source: "guangyu", ID: "生活时尚"},
+		}},
+		{ID: "欢笑剧场", Name: "多彩文体", Feeds: []config.Feed{
+			{Source: "erw", ID: "多彩文体"},
+			{Source: "zsdc", ID: "欢笑剧场"},
+			{Source: "guangyu", ID: "欢笑剧场"},
+		}},
+		{ID: "欢笑剧场4K", Name: "多彩文体「4K」", Schedule: "欢笑剧场"},
+	} {
+		got := lines[want.ID]
+		if got.Name != want.Name || got.ScheduleID() != want.ScheduleID() {
+			t.Errorf("%s: got name %q and schedule %q, want %q and %q", want.ID, got.Name, got.ScheduleID(), want.Name, want.ScheduleID())
+		}
+		if !slices.Equal(got.Feeds, want.Feeds) {
+			t.Errorf("%s: got feeds %+v, want %+v", want.ID, got.Feeds, want.Feeds)
+		}
 	}
 	for _, tt := range []struct{ source, upstream, id string }{
 		{"erw", "上海新闻综合", "上海新闻综合"},
